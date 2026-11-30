@@ -4,29 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>정종윤 | Links</title>
+<meta name="description" content="정종윤 — Product Engineer · Backend">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-  body { margin:0; min-height:100vh; background:linear-gradient(#4a4a4c,#343436); color:#fff;
-         font-family:-apple-system,"Apple SD Gothic Neo",sans-serif; display:flex; flex-direction:column; align-items:center; padding:48px 16px; box-sizing:border-box; }
-  img.avatar { width:140px; height:140px; border-radius:50%; background:#ddd; }
-  h1 { margin:16px 0 40px; font-size:28px; }
-  a.link { display:flex; align-items:center; width:100%; max-width:560px; box-sizing:border-box; margin-bottom:24px;
-           background:#fff; color:#333; text-decoration:none; font-size:20px; font-weight:600;
-           border:4px solid #fff; outline:4px solid #3a3a3c; outline-offset:-8px; padding:16px; }
-  a.link:hover, a.link:focus-visible { background:#eee; border-color:#eee; }
-  a.link svg { width:56px; height:56px; flex:none; }
-  a.link span { flex:1; text-align:center; margin-right:56px; }
+  :root { --bg:#0b0b0c; --card:#151517; --line:#26262a; --text:#f4f4f5; --sub:#8b8b93; --accent:#7c9cff; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#fafafa; --card:#fff; --line:#e7e7ea; --text:#111113; --sub:#6b6b73; --accent:#3d5afe; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--text);
+         font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif; -webkit-font-smoothing:antialiased;
+         display:flex; justify-content:center; align-items:center; padding:64px 16px; }
+  main { width:100%; max-width:420px; text-align:center; animation:in .6s ease both; }
+  @keyframes in { from { opacity:0; transform:translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { main { animation:none; } }
+  .avatar { width:96px; height:96px; border-radius:50%; border:1px solid var(--line); }
+  h1 { margin:20px 0 6px; font-size:24px; font-weight:700; letter-spacing:-.02em; }
+  .role { margin:0; color:var(--sub); font-size:15px; }
+  .tags { display:flex; gap:6px; justify-content:center; margin:16px 0 36px; }
+  .tags span { font-size:12px; color:var(--sub); border:1px solid var(--line); border-radius:999px; padding:4px 10px; }
+  nav { display:grid; gap:10px; }
+  a.link { display:flex; align-items:center; gap:14px; padding:16px 18px; background:var(--card); border:1px solid var(--line);
+           border-radius:14px; color:var(--text); text-decoration:none; font-size:16px; font-weight:600;
+           transition:border-color .2s, transform .2s; }
+  a.link:hover, a.link:focus-visible { border-color:var(--accent); transform:translateY(-2px); outline:none; }
+  a.link svg { width:22px; height:22px; flex:none; }
+  a.link .label { flex:1; text-align:left; }
+  a.link .arrow { color:var(--sub); transition:transform .2s, color .2s; }
+  a.link:hover .arrow { transform:translateX(3px); color:var(--accent); }
+  footer { margin-top:40px; font-size:12px; color:var(--sub); }
 </style>
 </head>
 <body>
+<main>
   <img class="avatar" src="https://github.com/jyx-07.png" alt="정종윤 프로필 사진">
   <h1>정종윤</h1>
-  <a class="link" href="https://github.com/jyx-07" target="_blank" rel="noopener">
-    <svg viewBox="0 0 16 16" fill="#24292f" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-    <span>GitHub</span>
-  </a>
-  <a class="link" href="https://drive.google.com/file/d/1KGnZ3JdGeV6-Rp2VdtwDaYUYr38pGYxk/view?usp=sharing" target="_blank" rel="noopener">
-    <svg viewBox="0 0 38 57" aria-hidden="true"><path fill="#1abcfe" d="M19 28.5a9.5 9.5 0 1119 0 9.5 9.5 0 01-19 0z"/><path fill="#0acf83" d="M0 47.5A9.5 9.5 0 019.5 38H19v9.5a9.5 9.5 0 11-19 0z"/><path fill="#ff7262" d="M19 0v19h9.5a9.5 9.5 0 100-19H19z"/><path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 009.5 19H19V0H9.5A9.5 9.5 0 000 9.5z"/><path fill="#a259ff" d="M0 28.5A9.5 9.5 0 009.5 38H19V19H9.5A9.5 9.5 0 000 28.5z"/></svg>
-    <span>포트폴리오</span>
-  </a>
+  <p class="role">Product Engineer · Backend</p>
+  <div class="tags"><span>NestJS</span><span>TypeScript</span><span>Product</span></div>
+  <nav>
+    <a class="link" href="https://github.com/jyx-07" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      <span class="label">GitHub</span><span class="arrow" aria-hidden="true">→</span>
+    </a>
+    <a class="link" href="https://drive.google.com/file/d/1KGnZ3JdGeV6-Rp2VdtwDaYUYr38pGYxk/view?usp=sharing" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+      <span class="label">포트폴리오</span><span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </nav>
+  <footer>© 2026 정종윤</footer>
+</main>
 </body>
 </html>
