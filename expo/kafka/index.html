@@ -3,160 +3,218 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Expo 내부 통신 지도 — Kafka + HTTP</title>
+<title>Expo 내부 통신 지도</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
-:root{--bg:#fafaf8;--fg:#1f1f1d;--mut:#6b6a65;--line:#e4e2db;--card:#fff;--k:#d85a30;--h:#185fa5;--svc:#eeedfe;--svcs:#534ab7;--svct:#26215c}
-@media(prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ecebe6;--mut:#9c9a93;--line:#2e2d2a;--card:#1f1f1d;--k:#f0997b;--h:#85b7eb;--svc:#26215c;--svcs:#afa9ec;--svct:#eeedfe}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo",sans-serif}
-main{max-width:1180px;margin:0 auto;padding:32px 20px 64px}h1{font-size:26px;font-weight:600;margin:0 0 4px}h2{font-size:18px;font-weight:600;margin:40px 0 12px}
-.sub{color:var(--mut);margin:0 0 20px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
-button[aria-pressed=true]{border-color:var(--fg)}
-.lg{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin-left:8px}
-.lg i{display:inline-block;width:26px;border-top:2px solid var(--k)}.lg i.h{border-top:2px dashed var(--h)}
-.wrap{display:grid;grid-template-columns:1fr 320px;gap:16px}@media(max-width:900px){.wrap{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
-svg{width:100%;height:auto;display:block}
-.node rect{fill:var(--svc);stroke:var(--svcs);stroke-width:1;cursor:pointer}.node text{fill:var(--svct);font-size:15px;font-weight:600;pointer-events:none}
-.node .s{font-size:11px;font-weight:400;opacity:.75}
-.node.iso rect{fill:transparent;stroke:var(--mut);stroke-dasharray:4 3}.node.iso text{fill:var(--mut)}
-.e{fill:none;stroke-width:1.6;transition:opacity .15s}.e.k{stroke:var(--k)}.e.h{stroke:var(--h);stroke-dasharray:5 4;stroke-width:1.2}
-.dim .e:not(.on){opacity:.08}.dim .node:not(.on){opacity:.35}
-.hideK .e.k,.hideH .e.h{display:none}
-#panel h3{margin:4px 0 8px;font-size:17px}#panel p{margin:0 0 10px;color:var(--mut);font-size:13px}
-#panel ul{margin:0 0 12px;padding-left:18px;font-size:13px}#panel b{font-size:12px;letter-spacing:.02em;color:var(--mut);font-weight:600}
-code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--fg) 7%,transparent);padding:1px 5px;border-radius:5px}
-table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500}
-.tag{font-size:11px;border-radius:999px;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}.tag.k{color:var(--k)}.tag.w{color:#ba7517}
-.note{font-size:13px;color:var(--mut)}
+:root{
+  --bg:#f6f7f9;--card:#fff;--fg:#14161a;--mut:#6b7280;--soft:#9ca3af;--line:#e7e9ee;
+  --k:#f2622e;--k-bg:#fff1eb;--h:#2f6fed;--h-bg:#ecf2ff;--warn:#b7791f;--warn-bg:#fdf6e3;
+  --r:16px;--shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.05);
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0e1013;--card:#16191e;--fg:#eceef1;--mut:#9aa1ad;--soft:#6b7280;--line:#252a31;
+  --k:#ff8a5c;--k-bg:#2a1a13;--h:#7aa5ff;--h-bg:#141e33;--warn:#e0b252;--warn-bg:#2a2313;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 "Pretendard Variable",Pretendard,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1160px;margin:0 auto;padding:56px 24px 80px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--k);letter-spacing:.02em}
+h1{font-size:34px;line-height:1.25;font-weight:700;letter-spacing:-.02em;margin:6px 0 10px}
+.lead{color:var(--mut);font-size:16px;max-width:720px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:32px 0 40px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:28px;font-weight:700;letter-spacing:-.02em}
+.stat span{font-size:13px;color:var(--mut)}
+.stat.k b{color:var(--k)}.stat.h b{color:var(--h)}
+.tabs{display:inline-flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:16px;box-shadow:var(--shadow)}
+.tabs button{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--mut);padding:8px 16px;border-radius:9px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--fg);color:var(--bg)}
+section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:22px 24px 0}
+.head h2{font-size:19px;font-weight:700;margin:0;letter-spacing:-.01em}
+.head p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.cols{display:flex;gap:28px;font-size:12px;font-weight:600;color:var(--soft);letter-spacing:.04em}
+.flow{padding:8px 12px 16px;overflow-x:auto}
+svg{display:block;width:100%;min-width:760px;height:auto}
+.svc rect{fill:var(--card);stroke:var(--line);stroke-width:1.2}
+.svc text{fill:var(--fg);font-size:14px;font-weight:600}
+.topic rect{fill:var(--k-bg);stroke:transparent;stroke-width:1.5;cursor:pointer}
+.topic text{fill:var(--k);font:500 12.5px ui-monospace,SFMono-Regular,Menlo,monospace;pointer-events:none}
+.topic.orphan rect{fill:var(--warn-bg)}.topic.orphan text{fill:var(--warn)}
+.ln{fill:none;stroke:var(--k);stroke-width:1.4;opacity:.35;transition:opacity .15s,stroke-width .15s}
+.ln.orphan{stroke:var(--warn);stroke-dasharray:4 4}
+svg.focus .ln{opacity:.06}svg.focus .ln.on{opacity:1;stroke-width:2}
+svg.focus .topic:not(.on),svg.focus .svc:not(.on){opacity:.3}
+svg.focus .topic.on rect{stroke:var(--k)}svg.focus .svc.on rect{stroke:var(--fg)}
+.svc,.topic{transition:opacity .15s;cursor:pointer}
+.detail{border-top:1px solid var(--line);padding:16px 24px;min-height:76px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.detail .t{font:600 14px ui-monospace,Menlo,monospace;color:var(--k)}
+.detail .d{color:var(--mut);font-size:14px}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--bg);border:1px solid var(--line);margin:2px 4px 2px 0}
+.matrix{padding:16px 24px 8px;overflow-x:auto}
+table.m{border-collapse:separate;border-spacing:6px;margin:0 auto}
+.m th{font-size:13px;font-weight:600;color:var(--mut);padding:4px 6px;white-space:nowrap}
+.m thead th{writing-mode:vertical-rl;transform:rotate(180deg);text-align:left;height:96px}
+.m tbody th{text-align:right}
+.m td{width:46px;height:40px;border-radius:10px;background:var(--bg);text-align:center;font-size:13px;font-weight:700}
+.m td.self{background:transparent}
+.m td.on{background:var(--h-bg);color:var(--h);cursor:pointer;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--h) 30%,transparent)}
+.m td.on:hover,.m td.on.sel{background:var(--h);color:#fff}
+.axis{font-size:12px;color:var(--soft);text-align:center;margin:0 0 4px}
+.detail.h .t{color:var(--h);font-family:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:20px 24px 24px}
+.sc{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card)}
+.sc h3{margin:0;font-size:16px;font-weight:700}
+.sc .r{color:var(--mut);font-size:13px;margin:2px 0 12px}
+.sc .meta{font-size:12px;color:var(--soft);margin-bottom:10px}
+.row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-top:1px dashed var(--line)}
+.row span:first-child{color:var(--mut)}
+.row b.k{color:var(--k)}.row b.h{color:var(--h)}
+.routes{padding:8px 24px 20px}
+.route{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.route code{font:13px ui-monospace,Menlo,monospace;color:var(--mut)}
+.notes{margin:40px 0 0;padding:20px 24px;color:var(--mut);font-size:13.5px}
+.notes h2{font-size:15px;color:var(--fg);margin:0 0 8px}
+.notes ul{margin:0;padding-left:18px}.notes li{margin:4px 0}
+code{font:12.5px ui-monospace,Menlo,monospace}
 </style>
 </head>
 <body>
 <main>
-<h1>Expo 내부 통신 지도</h1>
-<p class="sub">School-of-Company의 Expo 서버 레포 10개를 직접 읽고 정리했습니다. 실선은 Kafka(비동기), 점선은 내부 HTTP(동기) 호출입니다. 서비스를 누르면 그 서비스의 연결만 보입니다.</p>
+  <div class="eyebrow">School-of-Company · Expo</div>
+  <h1>Expo 서버들은 어떻게 대화할까</h1>
+  <p class="lead">Expo 서버 레포 10개를 직접 읽고 정리한 내부 통신 지도입니다. 박람회 정보 전파와 알림은 <b style="color:var(--k)">Kafka</b>로, 바로 답이 필요한 조회는 <b style="color:var(--h)">HTTP</b>로 주고받습니다.</p>
 
-<div class="bar">
-  <button id="bk" aria-pressed="true">Kafka</button>
-  <button id="bh" aria-pressed="true">HTTP</button>
-  <button id="br">선택 해제</button>
-  <span class="lg"><i></i>Kafka 토픽</span><span class="lg"><i class="h"></i>내부 HTTP</span>
-</div>
+  <div class="stats">
+    <div class="stat"><b>10</b><span>분석한 레포</span></div>
+    <div class="stat k"><b id="nk"></b><span>Kafka 토픽</span></div>
+    <div class="stat h"><b id="nh"></b><span>내부 HTTP 연결</span></div>
+    <div class="stat"><b>5</b><span><code>expo.expo.changed</code> 구독 서버</span></div>
+  </div>
 
-<div class="wrap">
-  <div class="card"><svg id="g" viewBox="0 0 1000 640" role="img" aria-label="Expo 서비스 간 Kafka와 HTTP 통신 그래프"></svg></div>
-  <div class="card" id="panel"></div>
-</div>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="kafka">Kafka 흐름</button>
+    <button role="tab" aria-selected="false" data-tab="http">HTTP 호출</button>
+    <button role="tab" aria-selected="false" data-tab="svc">서비스별</button>
+  </div>
 
-<h2>Kafka 토픽</h2>
-<div class="card"><table id="tk"><thead><tr><th>토픽</th><th>발행</th><th>구독</th><th>용도</th></tr></thead><tbody></tbody></table></div>
+  <section id="kafka" class="card">
+    <div class="head">
+      <div><h2>누가 어떤 토픽을 보내고 받나</h2><p>토픽이나 서비스에 마우스를 올리면 연결만 남습니다.</p></div>
+      <div class="cols"><span>발행</span><span>→ 토픽 →</span><span>구독</span></div>
+    </div>
+    <div class="flow"><svg id="ks"></svg></div>
+    <div class="detail" id="kd"></div>
+  </section>
 
-<h2>내부 HTTP 호출</h2>
-<div class="card"><table id="th"><thead><tr><th>호출하는 쪽</th><th>받는 쪽</th><th>대표 엔드포인트 / 용도</th></tr></thead><tbody></tbody></table></div>
+  <section id="http" class="card" hidden>
+    <div class="head"><div><h2>누가 누구를 부르나</h2><p>행이 호출하는 쪽, 열이 받는 쪽입니다. 칸을 누르면 용도가 나옵니다.</p></div></div>
+    <div class="matrix"><p class="axis">받는 쪽 →</p><table class="m" id="mt"></table></div>
+    <div class="detail h" id="hd"></div>
+    <div class="head" style="padding-top:8px"><div><h2>외부 요청은 Gateway가 나눠줌</h2><p><code>/internal</code> 경로는 Gateway가 막아서, 위 호출은 서버끼리 Eureka로 직접 합니다.</p></div></div>
+    <div class="routes" id="rt"></div>
+  </section>
 
-<h2>외부 진입 (Gateway 라우팅)</h2>
-<div class="card"><table id="tg"><thead><tr><th>경로 접두사</th><th>서비스</th></tr></thead><tbody></tbody></table>
-<p class="note">Gateway는 <code>/internal</code> 경로를 막아서, 위 내부 HTTP 호출은 서비스끼리 직접(Eureka) 주고받습니다. 라우팅 표는 Config-Server <code>gateway-prod.yml</code> 기준입니다.</p></div>
+  <section id="svc" class="card" hidden>
+    <div class="head"><div><h2>서비스별 요약</h2><p>각 서버가 발행·구독하는 토픽과 HTTP 연결 수</p></div></div>
+    <div class="grid" id="sg"></div>
+  </section>
 
-<h2>읽는 법과 한계</h2>
-<ul class="note">
-<li>근거는 각 레포 기본 브랜치의 코드와 설정입니다 (<code>@KafkaListener</code>, <code>kafkaTemplate.send</code>, kafkajs <code>producer.send</code>, <code>*_URL</code> 환경변수, <code>/internal</code> 경로). 운영 브로커에서 확인한 것은 아닙니다.</li>
-<li>토픽 이름은 코드 기본값·<code>.env.example</code>·Config-Server 값입니다. 운영에서 환경변수로 바꿨다면 다를 수 있습니다.</li>
-<li>Kafka 구독 서버들은 실패 메시지를 <code>&lt;토픽&gt;.dlt</code> / <code>.dlq</code> 로 보냅니다. Expo·Application·User·Form은 outbox 테이블을 두고 스케줄러가 발행합니다.</li>
-<li>Attendance의 서비스 이름은 <code>expo-attention-server</code>, Excel은 <code>expo-report-server</code>입니다. Spo 서버는 아직 초기 단계라 다른 서버와 연결이 없습니다.</li>
-</ul>
+  <div class="card notes">
+    <h2>읽을 때 참고</h2>
+    <ul>
+      <li>근거는 각 레포 기본 브랜치의 코드와 설정입니다. 운영 브로커나 트래픽을 확인한 것은 아닙니다.</li>
+      <li>토픽 이름은 코드 기본값, <code>.env.example</code>, Config-Server 값 기준입니다.</li>
+      <li>구독 실패 메시지는 <code>.dlt</code> / <code>.dlq</code> 토픽으로 갑니다. Expo·Application·User는 outbox 테이블에 쌓은 뒤 스케줄러가 발행합니다.</li>
+      <li><code>expo.applicant-count.updated</code>는 구독만 있고 발행하는 곳을 찾지 못했습니다.</li>
+      <li>HTTP 용도는 엔드포인트 경로와 호출 코드 이름으로 정리했습니다. Config 서버는 모든 서버가 부팅 때 읽고, Spo 서버는 아직 다른 서버와 연결이 없습니다.</li>
+    </ul>
+  </div>
 </main>
 <script>
-const S={
- gateway:{n:'Gateway',s:'외부 진입·JWT',x:500,y:50},
- user:{n:'User',s:'참가자·인증·관리자',x:130,y:240},
- expo:{n:'Expo',s:'박람회·프로그램',x:380,y:240},
- application:{n:'Application',s:'신청·사전등록',x:620,y:240},
- form:{n:'Form',s:'폼·설문',x:870,y:240},
- attendance:{n:'Attendance',s:'입장·QR (attention)',x:250,y:450},
- notification:{n:'Notification',s:'SMS·알림톡',x:500,y:450},
- excel:{n:'Excel',s:'엑셀·통계 (report)',x:750,y:450},
- config:{n:'Config',s:'설정 서버',x:300,y:590,iso:1},
- spo:{n:'Spo',s:'초기 단계, 연결 없음',x:700,y:590,iso:1},
-};
+const S={gateway:['Gateway','외부 진입 · JWT','NestJS'],user:['User','참가자 · 인증 · 관리자','Spring'],expo:['Expo','박람회 · 프로그램 · 연수','Spring'],application:['Application','신청 · 사전등록 · 승급','Spring'],form:['Form','폼 · 설문 · 추첨','NestJS'],attendance:['Attendance','입장 · QR (attention)','Spring'],notification:['Notification','SMS · 알림톡','NestJS'],excel:['Excel','엑셀 · 통계 (report)','Spring']};
+const N=id=>S[id][0];
 const T=[
- ['expo.expo.changed',['expo'],['application','attendance','form','user','notification'],'박람회 정보 변경을 퍼뜨림 → 각 서버가 자기 DB에 사본(projection) 저장'],
- ['notification.sms.requested',['expo','application','form'],['notification'],'문자 발송 요청 (연수 SMS, 신청 알림, 설문 추첨 결과). 실패는 .dlq'],
- ['application.program-session.promoted',['application'],['notification'],'대기자 → 프로그램 회차 승급 알림'],
+ ['expo.expo.changed',['expo'],['application','attendance','form','user','notification'],'박람회 정보 변경을 퍼뜨림. 받은 서버는 자기 DB에 사본을 저장'],
+ ['notification.sms.requested',['expo','application','form'],['notification'],'문자 발송 요청 — 연수 SMS, 신청 알림, 설문 추첨 결과'],
+ ['application.program-session.promoted',['application'],['notification'],'대기자가 프로그램 회차로 승급되면 알림'],
  ['application.promotion-offer.requested',['application'],['notification'],'승급 제안(오퍼) 발송 요청'],
- ['user.participant.registered',['user'],['notification'],'참가자 등록 → QR/안내 문자'],
- ['user.standard-participant.created',['user'],['expo'],'일반 참가자 생성 → Expo 쪽 반영'],
- ['survey.answer.submit',['form'],['user'],'설문 답변 제출 → 참가자 검증/처리'],
+ ['user.participant.registered',['user'],['notification'],'참가자 등록 → QR · 안내 문자'],
+ ['user.standard-participant.created',['user'],['expo'],'일반 참가자 생성을 Expo에 반영'],
+ ['survey.answer.submit',['form'],['user'],'설문 답변 제출 → 참가자 검증'],
  ['survey.answer.result',['user'],['form'],'설문 처리 결과 회신'],
  ['notification.qr-sms.sent',['notification'],['user'],'QR 문자 발송 완료 → 참가자 상태 갱신'],
- ['expo.applicant-count.updated',[],['notification'],'발행처를 찾지 못함 (알람 리포트용 구독만 존재)'],
+ ['expo.applicant-count.updated',[],['notification'],'발행하는 곳을 찾지 못함 (알람 리포트용 구독만 있음)'],
 ];
 const H=[
- ['application','attendance','/internal/expos/{id}/participants/{pid}/qr, preregister-session, cancellation-status — 출석·취소 상태'],
- ['application','user','참가자 등록·관리자 그룹 메시지 대상 조회'],
- ['application','expo','/internal/expo/{id}, standard-programs, admin-access — 박람회·프로그램·권한 확인'],
- ['application','form','신청 폼 정의 조회'],
- ['application','notification','/internal/admin-group-messages — 관리자 단체 문자'],
- ['attendance','user','/internal/participants/resolve, entry-cards — 참가자 확인'],
- ['attendance','expo','/internal/expo/{id}, training-programs/batch — 박람회·프로그램'],
- ['attendance','application','사전등록 회차·신청 정보'],
- ['expo','user','/internal/standard-participants/names, resolve, 관리자 권한'],
- ['expo','application','사전등록 회차 변경 반영'],
- ['expo','form','/internal/forms/by-id/{formId}, usage — 폼 연결·사용 여부'],
- ['expo','attendance','/internal/program-attendances/{type}/{programId}'],
- ['form','user','/internal/participants/resolve, participant-sessions/resolve'],
- ['form','expo','/internal/expos — 박람회 정보'],
- ['notification','application','/internal/program-promotions/check, promotion-offers/check, preregistrations/summary'],
- ['notification','user','/internal/standard-participants/names — 수신자 이름'],
- ['notification','expo','/internal/expo?page= — 박람회 목록'],
- ['user','notification','SMS 인증번호 발송 (X-Internal-Token)'],
- ['user','expo','/internal/expo/{id}, preregister-sessions'],
- ['excel','user','standard-participants/details, trainees/details'],
- ['excel','form','설문 응답 내보내기'],
- ['excel','expo','/internal/expo/{id}, admin-access, programs'],
- ['excel','attendance','/internal/expos/{id}/entry-records, entry-cards'],
- ['excel','application','preregistrations/report-targets, program-session-applications'],
+ ['application','attendance','QR · 사전등록 회차 · 취소 상태'],['application','user','참가자 등록 · 단체 문자 대상'],['application','expo','박람회 · 프로그램 · 관리자 권한'],['application','form','신청 폼 정의'],['application','notification','관리자 단체 문자'],
+ ['attendance','user','참가자 확인 · 입장 카드'],['attendance','expo','박람회 · 연수 프로그램'],['attendance','application','사전등록 회차 · 신청 정보'],
+ ['expo','user','참가자 이름 · 관리자 권한'],['expo','application','사전등록 회차 변경 반영'],['expo','form','폼 연결 · 사용 여부'],['expo','attendance','프로그램 출석'],
+ ['form','user','참가자 · 세션 확인'],['form','expo','박람회 정보'],
+ ['notification','application','승급 · 오퍼 확인, 사전등록 요약'],['notification','user','수신자 이름'],['notification','expo','박람회 목록'],
+ ['user','notification','SMS 인증번호 발송'],['user','expo','박람회 · 사전등록 회차'],
+ ['excel','user','참가자 · 연수생 상세'],['excel','form','설문 응답'],['excel','expo','박람회 · 프로그램 · 권한'],['excel','attendance','입장 기록 · 입장 카드'],['excel','application','사전등록 · 회차 신청 리포트'],
 ];
-const G=[['/auth /trainee /participant /participant-auth /admin','user'],['/expo /training /standard /image','expo'],['/forms /surveys','form'],['/sms','notification'],['/application','application'],['/attendance /qr-tokens /walk-in-counts','attendance'],['/excel /stat','excel']];
+const R=[['/auth /trainee /participant /participant-auth /admin','user'],['/expo /training /standard /image','expo'],['/forms /surveys','form'],['/sms','notification'],['/application','application'],['/attendance /qr-tokens /walk-in-counts','attendance'],['/excel /stat','excel']];
+document.getElementById('nk').textContent=T.length;document.getElementById('nh').textContent=H.length;
 
-const NS='http://www.w3.org/2000/svg',svg=document.getElementById('g'),W=150,Hh=52;
-const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
-const defs=el('defs',{});
-for(const [id,c] of [['ak','var(--k)'],['ah','var(--h)']]){const m=el('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);el('path',{d:'M1 1L9 5L1 9',fill:'none',stroke:c,'stroke-width':1.6},m)}
-const gE=el('g',{}),gN=el('g',{});
-// Kafka edges aggregated per service pair
-const KE={};T.forEach(([t,p,c])=>p.forEach(a=>c.forEach(b=>{(KE[a+'>'+b]??=[]).push(t)})));
-function clip(a,b){const dx=b.x-a.x,dy=b.y-a.y,s=Math.min((W/2+6)/Math.abs(dx||1e-9),(Hh/2+6)/Math.abs(dy||1e-9));return{x:a.x+dx*s,y:a.y+dy*s}}
-function edge(a,b,cls,off,title){const A=S[a],B=S[b],p=clip(A,B),q=clip(B,A),mx=(p.x+q.x)/2,my=(p.y+q.y)/2,dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy);
- const e=el('path',{class:'e '+cls,d:`M${p.x},${p.y} Q${mx-dy/L*off},${my+dx/L*off} ${q.x},${q.y}`,'marker-end':`url(#a${cls})`,'data-a':a,'data-b':b},gE);el('title',{},e).textContent=title}
-for(const k in KE){const[a,b]=k.split('>');edge(a,b,'k',34,`${S[a].n} → ${S[b].n}\n${KE[k].join('\n')}`)}
-H.forEach(([a,b,d])=>edge(a,b,'h',12,`${S[a].n} → ${S[b].n} (HTTP)\n${d}`));
-for(const k of ['user','expo','application','form','attendance','notification','excel'])edge('gateway',k,'h',0,`Gateway → ${S[k].n} (외부 요청 프록시)`);
-for(const id in S){const s=S[id],g=el('g',{class:'node'+(s.iso?' iso':''),'data-id':id,tabindex:0},gN);
- el('rect',{x:s.x-W/2,y:s.y-Hh/2,width:W,height:Hh,rx:10},g);
- el('text',{x:s.x,y:s.y-4,'text-anchor':'middle'},g).textContent=s.n;
- el('text',{class:'s',x:s.x,y:s.y+14,'text-anchor':'middle'},g).textContent=s.s;
- g.onclick=()=>select(id);g.onkeydown=e=>{if(e.key==='Enter')select(id)}}
-const P=document.getElementById('panel'),li=a=>a.length?'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<ul><li>없음</li></ul>';
-function overview(){P.innerHTML=`<h3>한눈에 보기</h3><p>Kafka 토픽 ${T.length}개, 내부 HTTP 연결 ${H.length}개.</p>
-<b>핵심</b><ul><li><code>expo.expo.changed</code> 하나가 5개 서버의 박람회 사본을 맞춰줍니다.</li><li>문자·알림은 전부 Notification으로 모입니다.</li><li>Form ↔ User는 설문을 Kafka로 주고받습니다.</li><li>출석·권한·취소처럼 바로 답이 필요한 건 HTTP입니다.</li><li>Excel은 구독 없이 HTTP로 모든 서버에서 읽어옵니다.</li></ul><p>서비스를 누르면 상세가 여기에 나옵니다.</p>`}
-function select(id){svg.classList.add('dim');svg.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));
- svg.querySelector(`.node[data-id=${id}]`).classList.add('on');
- svg.querySelectorAll('.e').forEach(e=>{if(e.dataset.a===id||e.dataset.b===id){e.classList.add('on');svg.querySelector(`.node[data-id=${e.dataset.a===id?e.dataset.b:e.dataset.a}]`).classList.add('on')}});
- const pub=T.filter(t=>t[1].includes(id)).map(t=>`<code>${t[0]}</code> → ${t[2].map(x=>S[x].n).join(', ')}`),
- sub=T.filter(t=>t[2].includes(id)).map(t=>`<code>${t[0]}</code> ← ${t[1].map(x=>S[x].n).join(', ')||'?'}`),
- out=H.filter(h=>h[0]===id).map(h=>`<b style="color:var(--fg)">${S[h[1]].n}</b>: ${h[2]}`),
- inn=H.filter(h=>h[1]===id).map(h=>S[h[0]].n);
- P.innerHTML=`<h3>${S[id].n}</h3><p>${S[id].s}</p><b>Kafka 발행</b>${li(pub)}<b>Kafka 구독</b>${li(sub)}<b>HTTP로 부르는 곳</b>${li(out)}<b>HTTP로 불리는 곳</b>${li(inn.length?[inn.join(', ')]:[])}`}
-function reset(){svg.classList.remove('dim');svg.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));overview()}
-document.getElementById('br').onclick=reset;
-for(const [b,c] of [['bk','hideK'],['bh','hideH']]){const x=document.getElementById(b);x.onclick=()=>{const on=x.getAttribute('aria-pressed')!=='true';x.setAttribute('aria-pressed',on);svg.classList.toggle(c,!on)}}
-const tag=t=>t[1].length?'':' <span class="tag w">발행처 없음</span>',nm=a=>a.map(x=>S[x].n).join(', ')||'—';
-document.querySelector('#tk tbody').innerHTML=T.map(t=>`<tr><td><code>${t[0]}</code>${tag(t)}</td><td>${nm(t[1])}</td><td>${nm(t[2])}</td><td>${t[3]}</td></tr>`).join('');
-document.querySelector('#th tbody').innerHTML=H.map(h=>`<tr><td>${S[h[0]].n}</td><td>${S[h[1]].n}</td><td>${h[2]}</td></tr>`).join('');
-document.querySelector('#tg tbody').innerHTML=G.map(g=>`<tr><td><code>${g[0]}</code></td><td>${S[g[1]].n}</td></tr>`).join('');
-overview();
+/* Kafka: 발행 → 토픽 → 구독 3단 흐름 */
+const NS='http://www.w3.org/2000/svg',ks=document.getElementById('ks');
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const RH=50,TOP=20,Wd=1100,Hd=TOP*2+RH*T.length,SW=150,SH=40,TW=330,LX=20,TX=(Wd-TW)/2,RX=Wd-SW-20;
+ks.setAttribute('viewBox',`0 0 ${Wd} ${Hd}`);
+const pubs=['expo','application','form','user','notification'],subs=['application','attendance','form','user','notification','expo'];
+const ySpread=(list)=>Object.fromEntries(list.map((id,i)=>[id,TOP+RH/2+(Hd-TOP*2-RH)*(i/(list.length-1))]));
+const LY=ySpread(pubs),RY=ySpread(subs);
+const gL=el('g',{},ks),gN=el('g',{},ks),lines=[];
+const curve=(x1,y1,x2,y2)=>{const m=(x1+x2)/2;return`M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`};
+T.forEach((t,i)=>{const y=TOP+RH*i+RH/2,orphan=!t[1].length;
+  t[1].forEach(s=>lines.push({p:el('path',{class:'ln',d:curve(LX+SW,LY[s],TX,y)},gL),t:i,s}));
+  t[2].forEach(s=>lines.push({p:el('path',{class:'ln'+(orphan?' orphan':''),d:curve(TX+TW,y,RX,RY[s])},gL),t:i,s,side:'r'}));
+  const g=el('g',{class:'topic'+(orphan?' orphan':''),'data-t':i},gN);
+  el('rect',{x:TX,y:y-16,width:TW,height:32,rx:16},g);
+  el('text',{x:TX+TW/2,y:y+4.5,'text-anchor':'middle'},g).textContent=t[0];
+  g.onmouseenter=()=>focusTopic(i);g.onclick=()=>focusTopic(i);
+});
+const svcNode=(id,x,y,side)=>{const g=el('g',{class:'svc','data-s':id,'data-side':side},gN);
+  el('rect',{x,y:y-SH/2,width:SW,height:SH,rx:10},g);
+  el('text',{x:x+SW/2,y:y+5,'text-anchor':'middle'},g).textContent=N(id);
+  g.onmouseenter=()=>focusSvc(id,side);g.onclick=()=>focusSvc(id,side);};
+pubs.forEach(id=>svcNode(id,LX,LY[id],'l'));subs.forEach(id=>svcNode(id,RX,RY[id],'r'));
+const kd=document.getElementById('kd'),pills=a=>a.map(x=>`<span class="pill">${N(x)}</span>`).join('')||'<span class="pill">없음</span>';
+function clear(){ks.classList.add('focus');ks.querySelectorAll('.on').forEach(e=>e.classList.remove('on'))}
+function focusTopic(i){clear();const t=T[i];ks.querySelector(`.topic[data-t="${i}"]`).classList.add('on');
+  lines.filter(l=>l.t===i).forEach(l=>{l.p.classList.add('on');ks.querySelector(`.svc[data-s="${l.s}"][data-side="${l.side?'r':'l'}"]`).classList.add('on')});
+  kd.innerHTML=`<div><div class="t">${t[0]}</div><div class="d">${t[3]}</div></div><div style="margin-left:auto">발행 ${pills(t[1])} 구독 ${pills(t[2])}</div>`}
+function focusSvc(id,side){clear();ks.querySelector(`.svc[data-s="${id}"][data-side="${side}"]`).classList.add('on');
+  const idx=T.map((t,i)=>i).filter(i=>(side==='l'?T[i][1]:T[i][2]).includes(id));
+  idx.forEach(i=>ks.querySelector(`.topic[data-t="${i}"]`).classList.add('on'));
+  lines.filter(l=>l.s===id&&(side==='l')===!l.side).forEach(l=>l.p.classList.add('on'));
+  kd.innerHTML=`<div><div class="t" style="font-family:inherit;color:var(--fg)">${N(id)}</div><div class="d">${side==='l'?'발행하는':'구독하는'} 토픽 ${idx.length}개</div></div><div style="margin-left:auto">${idx.map(i=>`<span class="pill">${T[i][0]}</span>`).join('')}</div>`}
+ks.onmouseleave=()=>{ks.classList.remove('focus');ks.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));kdDefault()};
+const kdDefault=()=>kd.innerHTML='<span class="d">핵심: <b>expo.expo.changed</b> 하나가 5개 서버의 박람회 사본을 맞추고, 문자·알림은 전부 <b>Notification</b>으로 모입니다.</span>';kdDefault();
+
+/* HTTP: 호출 매트릭스 */
+const ids=['user','expo','application','form','attendance','notification','excel'],hd=document.getElementById('hd'),mt=document.getElementById('mt');
+const find=(a,b)=>H.find(h=>h[0]===a&&h[1]===b);
+mt.innerHTML='<thead><tr><th></th>'+ids.map(b=>`<th>${N(b)}</th>`).join('')+'</tr></thead><tbody>'+
+ ids.map(a=>`<tr><th>${N(a)}</th>`+ids.map(b=>a===b?'<td class="self"></td>':find(a,b)?`<td class="on" data-a="${a}" data-b="${b}" title="${find(a,b)[2]}">●</td>`:'<td></td>').join('')+'</tr>').join('')+'</tbody>';
+const hdDefault=()=>hd.innerHTML='<span class="d">Excel은 모든 서버를 부르기만 하고, User·Expo는 가장 많이 불립니다.</span>';hdDefault();
+mt.onclick=e=>{const c=e.target.closest('td.on');if(!c)return;mt.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));c.classList.add('sel');
+  hd.innerHTML=`<div><div class="t">${N(c.dataset.a)} → ${N(c.dataset.b)}</div><div class="d">${find(c.dataset.a,c.dataset.b)[2]}</div></div>`};
+document.getElementById('rt').innerHTML=R.map(r=>`<div class="route"><code>${r[0]}</code><b>${N(r[1])}</b></div>`).join('');
+
+/* 서비스 카드 */
+document.getElementById('sg').innerHTML=Object.keys(S).map(id=>{const [n,r,st]=S[id];
+  const pub=T.filter(t=>t[1].includes(id)).length,sub=T.filter(t=>t[2].includes(id)).length,out=H.filter(h=>h[0]===id).length,inn=H.filter(h=>h[1]===id).length;
+  return `<div class="sc"><h3>${n}</h3><div class="r">${r}</div><div class="meta">${st}</div>
+  <div class="row"><span>Kafka 발행 / 구독</span><b class="k">${pub} / ${sub}</b></div>
+  <div class="row"><span>HTTP 부름 / 불림</span><b class="h">${id==='gateway'?'전체 프록시':out+' / '+inn}</b></div></div>`}).join('');
+
+/* 탭 */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  ['kafka','http','svc'].forEach(id=>document.getElementById(id).hidden=id!==b.dataset.tab)});
 </script>
 </body>
 </html>
