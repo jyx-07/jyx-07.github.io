@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expo 내부 통신 지도 — Kafka + HTTP</title>
+<style>
+:root{--bg:#fafaf8;--fg:#1f1f1d;--mut:#6b6a65;--line:#e4e2db;--card:#fff;--k:#d85a30;--h:#185fa5;--svc:#eeedfe;--svcs:#534ab7;--svct:#26215c}
+@media(prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ecebe6;--mut:#9c9a93;--line:#2e2d2a;--card:#1f1f1d;--k:#f0997b;--h:#85b7eb;--svc:#26215c;--svcs:#afa9ec;--svct:#eeedfe}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:32px 20px 64px}h1{font-size:26px;font-weight:600;margin:0 0 4px}h2{font-size:18px;font-weight:600;margin:40px 0 12px}
+.sub{color:var(--mut);margin:0 0 20px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--fg)}
+.lg{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);margin-left:8px}
+.lg i{display:inline-block;width:26px;border-top:2px solid var(--k)}.lg i.h{border-top:2px dashed var(--h)}
+.wrap{display:grid;grid-template-columns:1fr 320px;gap:16px}@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+svg{width:100%;height:auto;display:block}
+.node rect{fill:var(--svc);stroke:var(--svcs);stroke-width:1;cursor:pointer}.node text{fill:var(--svct);font-size:15px;font-weight:600;pointer-events:none}
+.node .s{font-size:11px;font-weight:400;opacity:.75}
+.node.iso rect{fill:transparent;stroke:var(--mut);stroke-dasharray:4 3}.node.iso text{fill:var(--mut)}
+.e{fill:none;stroke-width:1.6;transition:opacity .15s}.e.k{stroke:var(--k)}.e.h{stroke:var(--h);stroke-dasharray:5 4;stroke-width:1.2}
+.dim .e:not(.on){opacity:.08}.dim .node:not(.on){opacity:.35}
+.hideK .e.k,.hideH .e.h{display:none}
+#panel h3{margin:4px 0 8px;font-size:17px}#panel p{margin:0 0 10px;color:var(--mut);font-size:13px}
+#panel ul{margin:0 0 12px;padding-left:18px;font-size:13px}#panel b{font-size:12px;letter-spacing:.02em;color:var(--mut);font-weight:600}
+code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--fg) 7%,transparent);padding:1px 5px;border-radius:5px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500}
+.tag{font-size:11px;border-radius:999px;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}.tag.k{color:var(--k)}.tag.w{color:#ba7517}
+.note{font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>Expo 내부 통신 지도</h1>
+<p class="sub">School-of-Company의 Expo 서버 레포 10개를 직접 읽고 정리했습니다. 실선은 Kafka(비동기), 점선은 내부 HTTP(동기) 호출입니다. 서비스를 누르면 그 서비스의 연결만 보입니다.</p>
+
+<div class="bar">
+  <button id="bk" aria-pressed="true">Kafka</button>
+  <button id="bh" aria-pressed="true">HTTP</button>
+  <button id="br">선택 해제</button>
+  <span class="lg"><i></i>Kafka 토픽</span><span class="lg"><i class="h"></i>내부 HTTP</span>
+</div>
+
+<div class="wrap">
+  <div class="card"><svg id="g" viewBox="0 0 1000 640" role="img" aria-label="Expo 서비스 간 Kafka와 HTTP 통신 그래프"></svg></div>
+  <div class="card" id="panel"></div>
+</div>
+
+<h2>Kafka 토픽</h2>
+<div class="card"><table id="tk"><thead><tr><th>토픽</th><th>발행</th><th>구독</th><th>용도</th></tr></thead><tbody></tbody></table></div>
+
+<h2>내부 HTTP 호출</h2>
+<div class="card"><table id="th"><thead><tr><th>호출하는 쪽</th><th>받는 쪽</th><th>대표 엔드포인트 / 용도</th></tr></thead><tbody></tbody></table></div>
+
+<h2>외부 진입 (Gateway 라우팅)</h2>
+<div class="card"><table id="tg"><thead><tr><th>경로 접두사</th><th>서비스</th></tr></thead><tbody></tbody></table>
+<p class="note">Gateway는 <code>/internal</code> 경로를 막아서, 위 내부 HTTP 호출은 서비스끼리 직접(Eureka) 주고받습니다. 라우팅 표는 Config-Server <code>gateway-prod.yml</code> 기준입니다.</p></div>
+
+<h2>읽는 법과 한계</h2>
+<ul class="note">
+<li>근거는 각 레포 기본 브랜치의 코드와 설정입니다 (<code>@KafkaListener</code>, <code>kafkaTemplate.send</code>, kafkajs <code>producer.send</code>, <code>*_URL</code> 환경변수, <code>/internal</code> 경로). 운영 브로커에서 확인한 것은 아닙니다.</li>
+<li>토픽 이름은 코드 기본값·<code>.env.example</code>·Config-Server 값입니다. 운영에서 환경변수로 바꿨다면 다를 수 있습니다.</li>
+<li>Kafka 구독 서버들은 실패 메시지를 <code>&lt;토픽&gt;.dlt</code> / <code>.dlq</code> 로 보냅니다. Expo·Application·User·Form은 outbox 테이블을 두고 스케줄러가 발행합니다.</li>
+<li>Attendance의 서비스 이름은 <code>expo-attention-server</code>, Excel은 <code>expo-report-server</code>입니다. Spo 서버는 아직 초기 단계라 다른 서버와 연결이 없습니다.</li>
+</ul>
+</main>
+<script>
+const S={
+ gateway:{n:'Gateway',s:'외부 진입·JWT',x:500,y:50},
+ user:{n:'User',s:'참가자·인증·관리자',x:130,y:240},
+ expo:{n:'Expo',s:'박람회·프로그램',x:380,y:240},
+ application:{n:'Application',s:'신청·사전등록',x:620,y:240},
+ form:{n:'Form',s:'폼·설문',x:870,y:240},
+ attendance:{n:'Attendance',s:'입장·QR (attention)',x:250,y:450},
+ notification:{n:'Notification',s:'SMS·알림톡',x:500,y:450},
+ excel:{n:'Excel',s:'엑셀·통계 (report)',x:750,y:450},
+ config:{n:'Config',s:'설정 서버',x:300,y:590,iso:1},
+ spo:{n:'Spo',s:'초기 단계, 연결 없음',x:700,y:590,iso:1},
+};
+const T=[
+ ['expo.expo.changed',['expo'],['application','attendance','form','user','notification'],'박람회 정보 변경을 퍼뜨림 → 각 서버가 자기 DB에 사본(projection) 저장'],
+ ['notification.sms.requested',['expo','application','form'],['notification'],'문자 발송 요청 (연수 SMS, 신청 알림, 설문 추첨 결과). 실패는 .dlq'],
+ ['application.program-session.promoted',['application'],['notification'],'대기자 → 프로그램 회차 승급 알림'],
+ ['application.promotion-offer.requested',['application'],['notification'],'승급 제안(오퍼) 발송 요청'],
+ ['user.participant.registered',['user'],['notification'],'참가자 등록 → QR/안내 문자'],
+ ['user.standard-participant.created',['user'],['expo'],'일반 참가자 생성 → Expo 쪽 반영'],
+ ['survey.answer.submit',['form'],['user'],'설문 답변 제출 → 참가자 검증/처리'],
+ ['survey.answer.result',['user'],['form'],'설문 처리 결과 회신'],
+ ['notification.qr-sms.sent',['notification'],['user'],'QR 문자 발송 완료 → 참가자 상태 갱신'],
+ ['expo.applicant-count.updated',[],['notification'],'발행처를 찾지 못함 (알람 리포트용 구독만 존재)'],
+];
+const H=[
+ ['application','attendance','/internal/expos/{id}/participants/{pid}/qr, preregister-session, cancellation-status — 출석·취소 상태'],
+ ['application','user','참가자 등록·관리자 그룹 메시지 대상 조회'],
+ ['application','expo','/internal/expo/{id}, standard-programs, admin-access — 박람회·프로그램·권한 확인'],
+ ['application','form','신청 폼 정의 조회'],
+ ['application','notification','/internal/admin-group-messages — 관리자 단체 문자'],
+ ['attendance','user','/internal/participants/resolve, entry-cards — 참가자 확인'],
+ ['attendance','expo','/internal/expo/{id}, training-programs/batch — 박람회·프로그램'],
+ ['attendance','application','사전등록 회차·신청 정보'],
+ ['expo','user','/internal/standard-participants/names, resolve, 관리자 권한'],
+ ['expo','application','사전등록 회차 변경 반영'],
+ ['expo','form','/internal/forms/by-id/{formId}, usage — 폼 연결·사용 여부'],
+ ['expo','attendance','/internal/program-attendances/{type}/{programId}'],
+ ['form','user','/internal/participants/resolve, participant-sessions/resolve'],
+ ['form','expo','/internal/expos — 박람회 정보'],
+ ['notification','application','/internal/program-promotions/check, promotion-offers/check, preregistrations/summary'],
+ ['notification','user','/internal/standard-participants/names — 수신자 이름'],
+ ['notification','expo','/internal/expo?page= — 박람회 목록'],
+ ['user','notification','SMS 인증번호 발송 (X-Internal-Token)'],
+ ['user','expo','/internal/expo/{id}, preregister-sessions'],
+ ['excel','user','standard-participants/details, trainees/details'],
+ ['excel','form','설문 응답 내보내기'],
+ ['excel','expo','/internal/expo/{id}, admin-access, programs'],
+ ['excel','attendance','/internal/expos/{id}/entry-records, entry-cards'],
+ ['excel','application','preregistrations/report-targets, program-session-applications'],
+];
+const G=[['/auth /trainee /participant /participant-auth /admin','user'],['/expo /training /standard /image','expo'],['/forms /surveys','form'],['/sms','notification'],['/application','application'],['/attendance /qr-tokens /walk-in-counts','attendance'],['/excel /stat','excel']];
+
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('g'),W=150,Hh=52;
+const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const defs=el('defs',{});
+for(const [id,c] of [['ak','var(--k)'],['ah','var(--h)']]){const m=el('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);el('path',{d:'M1 1L9 5L1 9',fill:'none',stroke:c,'stroke-width':1.6},m)}
+const gE=el('g',{}),gN=el('g',{});
+// Kafka edges aggregated per service pair
+const KE={};T.forEach(([t,p,c])=>p.forEach(a=>c.forEach(b=>{(KE[a+'>'+b]??=[]).push(t)})));
+function clip(a,b){const dx=b.x-a.x,dy=b.y-a.y,s=Math.min((W/2+6)/Math.abs(dx||1e-9),(Hh/2+6)/Math.abs(dy||1e-9));return{x:a.x+dx*s,y:a.y+dy*s}}
+function edge(a,b,cls,off,title){const A=S[a],B=S[b],p=clip(A,B),q=clip(B,A),mx=(p.x+q.x)/2,my=(p.y+q.y)/2,dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy);
+ const e=el('path',{class:'e '+cls,d:`M${p.x},${p.y} Q${mx-dy/L*off},${my+dx/L*off} ${q.x},${q.y}`,'marker-end':`url(#a${cls})`,'data-a':a,'data-b':b},gE);el('title',{},e).textContent=title}
+for(const k in KE){const[a,b]=k.split('>');edge(a,b,'k',34,`${S[a].n} → ${S[b].n}\n${KE[k].join('\n')}`)}
+H.forEach(([a,b,d])=>edge(a,b,'h',12,`${S[a].n} → ${S[b].n} (HTTP)\n${d}`));
+for(const k of ['user','expo','application','form','attendance','notification','excel'])edge('gateway',k,'h',0,`Gateway → ${S[k].n} (외부 요청 프록시)`);
+for(const id in S){const s=S[id],g=el('g',{class:'node'+(s.iso?' iso':''),'data-id':id,tabindex:0},gN);
+ el('rect',{x:s.x-W/2,y:s.y-Hh/2,width:W,height:Hh,rx:10},g);
+ el('text',{x:s.x,y:s.y-4,'text-anchor':'middle'},g).textContent=s.n;
+ el('text',{class:'s',x:s.x,y:s.y+14,'text-anchor':'middle'},g).textContent=s.s;
+ g.onclick=()=>select(id);g.onkeydown=e=>{if(e.key==='Enter')select(id)}}
+const P=document.getElementById('panel'),li=a=>a.length?'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<ul><li>없음</li></ul>';
+function overview(){P.innerHTML=`<h3>한눈에 보기</h3><p>Kafka 토픽 ${T.length}개, 내부 HTTP 연결 ${H.length}개.</p>
+<b>핵심</b><ul><li><code>expo.expo.changed</code> 하나가 5개 서버의 박람회 사본을 맞춰줍니다.</li><li>문자·알림은 전부 Notification으로 모입니다.</li><li>Form ↔ User는 설문을 Kafka로 주고받습니다.</li><li>출석·권한·취소처럼 바로 답이 필요한 건 HTTP입니다.</li><li>Excel은 구독 없이 HTTP로 모든 서버에서 읽어옵니다.</li></ul><p>서비스를 누르면 상세가 여기에 나옵니다.</p>`}
+function select(id){svg.classList.add('dim');svg.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));
+ svg.querySelector(`.node[data-id=${id}]`).classList.add('on');
+ svg.querySelectorAll('.e').forEach(e=>{if(e.dataset.a===id||e.dataset.b===id){e.classList.add('on');svg.querySelector(`.node[data-id=${e.dataset.a===id?e.dataset.b:e.dataset.a}]`).classList.add('on')}});
+ const pub=T.filter(t=>t[1].includes(id)).map(t=>`<code>${t[0]}</code> → ${t[2].map(x=>S[x].n).join(', ')}`),
+ sub=T.filter(t=>t[2].includes(id)).map(t=>`<code>${t[0]}</code> ← ${t[1].map(x=>S[x].n).join(', ')||'?'}`),
+ out=H.filter(h=>h[0]===id).map(h=>`<b style="color:var(--fg)">${S[h[1]].n}</b>: ${h[2]}`),
+ inn=H.filter(h=>h[1]===id).map(h=>S[h[0]].n);
+ P.innerHTML=`<h3>${S[id].n}</h3><p>${S[id].s}</p><b>Kafka 발행</b>${li(pub)}<b>Kafka 구독</b>${li(sub)}<b>HTTP로 부르는 곳</b>${li(out)}<b>HTTP로 불리는 곳</b>${li(inn.length?[inn.join(', ')]:[])}`}
+function reset(){svg.classList.remove('dim');svg.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));overview()}
+document.getElementById('br').onclick=reset;
+for(const [b,c] of [['bk','hideK'],['bh','hideH']]){const x=document.getElementById(b);x.onclick=()=>{const on=x.getAttribute('aria-pressed')!=='true';x.setAttribute('aria-pressed',on);svg.classList.toggle(c,!on)}}
+const tag=t=>t[1].length?'':' <span class="tag w">발행처 없음</span>',nm=a=>a.map(x=>S[x].n).join(', ')||'—';
+document.querySelector('#tk tbody').innerHTML=T.map(t=>`<tr><td><code>${t[0]}</code>${tag(t)}</td><td>${nm(t[1])}</td><td>${nm(t[2])}</td><td>${t[3]}</td></tr>`).join('');
+document.querySelector('#th tbody').innerHTML=H.map(h=>`<tr><td>${S[h[0]].n}</td><td>${S[h[1]].n}</td><td>${h[2]}</td></tr>`).join('');
+document.querySelector('#tg tbody').innerHTML=G.map(g=>`<tr><td><code>${g[0]}</code></td><td>${S[g[1]].n}</td></tr>`).join('');
+overview();
+</script>
+</body>
+</html>
