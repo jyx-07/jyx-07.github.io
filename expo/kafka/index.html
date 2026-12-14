@@ -67,6 +67,7 @@ details[open] summary{border-bottom:1px solid var(--line)}
 .zt{position:absolute;right:10px;top:10px;z-index:2;display:flex;gap:4px;background:#fff;border:1px solid #d8dee4;border-radius:8px;padding:3px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .zt button{font:inherit;font-size:13px;border:0;background:transparent;color:#1f2328;min-width:30px;height:28px;padding:0 8px;border-radius:6px;cursor:pointer}.zt button:hover{background:#eef3fe;color:#578DF7}
 .zt span{align-self:center;color:#8c959f;font-size:12px;min-width:42px;text-align:center}
+.erd .grid{display:grid;grid-template-columns:repeat(2,max-content);gap:80px;padding:40px;align-items:start}.erd .grid h3{font-size:40px;color:#578DF7;margin:0 0 16px}.erd .grid small{font-size:22px;color:#8c959f;font-weight:500}
 .zh{position:absolute;left:12px;bottom:10px;color:#8c959f;font-size:12px;pointer-events:none}
 </style>
 <script type="module">import m from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';m.initialize({startOnLoad:false,theme:'base',er:{useMaxWidth:false},themeVariables:{primaryColor:'#eef3fe',primaryBorderColor:'#578DF7',primaryTextColor:'#1f2328',lineColor:'#578DF7',tertiaryColor:'#fff',fontFamily:'Pretendard Variable, sans-serif',fontSize:'13px'}});window.mermaid=m;window.dispatchEvent(new Event('mm'))</script>
@@ -280,10 +281,11 @@ function showEnt(id){current('e'+id);hl(x=>x===id);const e=E[id];$('title').text
   $('detail').innerHTML=(ER[id]?'<div class="ph">ERD<span class="hint">선 = 실제 FK 제약 · 다른 서버 ID는 선 없이 컬럼만</span></div><div class="erd" id="erd">그리는 중…</div>':'')+'<div class="ph">테이블<span class="hint">다른 서버 데이터는 FK 없이 ID로만 참조</span></div>'+(e.note?`<div class="why" style="margin-top:16px">${e.note}</div>`:'')+
    e.g.map(([gn,rows])=>`<table><thead><tr><th style="width:34%">${gn}</th><th>용도</th><th style="width:28%">주요 컬럼</th></tr></thead><tbody>`+rows.map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td class="file">${r[2]}</td></tr>`).join('')+'</tbody></table>').join('');drawErd(id)}
 let erdSeq=0;async function drawErd(id,el='erd'){if(!ER[id])return;if(!window.mermaid)await new Promise(r=>addEventListener('mm',r,{once:true}));const box=$(el);if(!box)return;
-  try{const {svg}=await mermaid.render('erd'+(++erdSeq),ER[id]);if($(el)!==box)return;
+  try{let svg;if(id==='all'){const parts=[];for(const k of ['expo','user','application','form','attendance']){const r=await mermaid.render('erd'+(++erdSeq),ER[k]);parts.push(`<section><h3>${S[k]} <small>${E[k].db}</small></h3>${r.svg}</section>`)}svg='<div class="grid">'+parts.join('')+'</div>'}
+    else svg=(await mermaid.render('erd'+(++erdSeq),ER[id])).svg;if($(el)!==box)return;
     box.innerHTML='<div class="zt"><button data-z="out" title="축소">−</button><span>100%</span><button data-z="in" title="확대">+</button><button data-z="fit">맞춤</button><button data-z="fs">전체화면</button></div><div class="cv">'+svg+'</div><div class="zh">휠: 확대·축소 · 드래그: 이동 · 더블클릭: 확대</div>';panzoom(box)}catch(e){box.textContent='ERD 렌더 실패: '+e.message}}
-function panzoom(box){const cv=box.querySelector('.cv'),sv=cv.querySelector('svg'),lab=box.querySelector('.zt span');const vb=sv.viewBox.baseVal,W=vb&&vb.width||sv.getBBox().width,H=vb&&vb.height||sv.getBBox().height;
-  sv.setAttribute('width',W);sv.setAttribute('height',H);let k=1,x=0,y=0;
+function panzoom(box){const cv=box.querySelector('.cv'),sv=cv.querySelector('svg'),lab=box.querySelector('.zt span');cv.querySelectorAll('svg').forEach(g=>{const v=g.viewBox.baseVal;g.setAttribute('width',v.width);g.setAttribute('height',v.height)});
+  const W=cv.scrollWidth,H=cv.scrollHeight;let k=1,x=0,y=0;
   const ap=()=>{cv.style.transform=`translate(${x}px,${y}px) scale(${k})`;lab.textContent=Math.round(k*100)+'%'};
   const zoom=(f,cx,cy)=>{const n=Math.min(4,Math.max(.05,k*f));x=cx-(cx-x)*n/k;y=cy-(cy-y)*n/k;k=n;ap()};
   const fit=()=>{const r=box.getBoundingClientRect();k=Math.min((r.width-24)/W,(r.height-60)/H,1);x=(r.width-W*k)/2;y=Math.max(48,(r.height-H*k)/2);ap()};
@@ -296,7 +298,7 @@ function panzoom(box){const cv=box.querySelector('.cv'),sv=cv.querySelector('svg
     if(z==='in')zoom(1.4,...c);else if(z==='out')zoom(1/1.4,...c);else if(z==='fit')fit();else if(z==='fs'){document.fullscreenElement?document.exitFullscreen():box.requestFullscreen()}};
   document.addEventListener('fullscreenchange',()=>setTimeout(fit,50));fit()}
 function entAll(){current('all');hl(()=>undefined);$('title').textContent='엔티티 전체';$('desc').textContent='서버마다 자기 DB를 갖고, 다른 서버 데이터는 ID로만 참조하거나 Kafka로 받은 사본으로 둡니다.';
-  $('detail').innerHTML='<div class="ph">전체 ERD<span class="hint">실선 = 서버 안 FK · 점선 = 서버 간 ID 참조(FK 아님) · 이름 앞은 서버</span></div><div class="erd big" id="erdAll">그리는 중…</div><div class="ph" style="border-top:1px solid var(--line)">서버별 저장소</div><table><thead><tr><th>서버</th><th>저장소</th><th>항목</th><th>핵심 테이블</th></tr></thead><tbody>'+Object.keys(E).map(id=>`<tr data-e="${id}"><td><b>${S[id]}</b></td><td>${E[id].db}</td><td>${cnt(id)}</td><td>${E[id].g.slice(0,2).map(g=>`<code>${g[1][0][0]}</code>`).join(' ')||'<span class="n">—</span>'}</td></tr>`).join('')+EXTRA.map(x=>`<tr><td><b>${x[0]}</b></td><td colspan="3">${x[1]}</td></tr>`).join('')+'</tbody></table>';
+  $('detail').innerHTML='<div class="ph">전체 ERD<span class="hint">선 = 서버 안 실제 FK · 서버끼리는 DB가 달라 FK 없이 ID로만 참조</span></div><div class="erd big" id="erdAll">그리는 중…</div><div class="ph" style="border-top:1px solid var(--line)">서버별 저장소</div><table><thead><tr><th>서버</th><th>저장소</th><th>항목</th><th>핵심 테이블</th></tr></thead><tbody>'+Object.keys(E).map(id=>`<tr data-e="${id}"><td><b>${S[id]}</b></td><td>${E[id].db}</td><td>${cnt(id)}</td><td>${E[id].g.slice(0,2).map(g=>`<code>${g[1][0][0]}</code>`).join(' ')||'<span class="n">—</span>'}</td></tr>`).join('')+EXTRA.map(x=>`<tr><td><b>${x[0]}</b></td><td colspan="3">${x[1]}</td></tr>`).join('')+'</tbody></table>';
   $('detail').querySelector('tbody').onclick=ev=>{const r=ev.target.closest('tr[data-e]');if(r)showEnt(r.dataset.e)};drawErd('all','erdAll')}
 /* ---------- 모드 전환 ---------- */
 function setMode(m){mode=m;document.querySelectorAll('.mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
