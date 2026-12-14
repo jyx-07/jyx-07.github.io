@@ -102,7 +102,7 @@ const N={user:'User',expo:'Expo',application:'Application',form:'Form',attendanc
 const T=[
  {g:'박람회',id:'expo-changed',name:'expo.expo.changed',from:['expo'],to:['application','attendance','form','user','notification'],key:'expoId',dlq:'expo.expo.changed.dlt',
   sum:'박람회 전체 상태를 퍼뜨려 각 서버가 사본을 둠',
-  why:'여러 서버가 박람회 제목 · 기간 같은 정보를 쓰는데, 그때마다 Expo의 <code>/internal/expo/**</code>를 HTTP로 불러야 했습니다. Expo가 느리거나 죽으면 다른 서버도 같이 멈추는 구조라, 박람회가 바뀔 때마다 <b>변경 후 전체 상태</b>를 발행하고 받는 쪽이 자기 DB에 읽기 전용 사본(projection)을 두도록 했습니다.',
+  why:'여러 서버가 박람회 제목 · 기간 같은 정보를 쓰는데, 그때마다 Expo의 <code>/internal/expo/**</code>를 HTTP로 불러야 했습니다. 이 동기 조회를 줄이려고, 박람회가 바뀔 때마다 Expo가 <b>변경 후 전체 상태</b>를 발행하고 받는 쪽이 자기 DB에 읽기 전용 사본(projection)을 두도록 했습니다.',
   more:['프로그램 · 연수 프로그램 · 사전등록 회차도 별도 토픽 없이 이 토픽에 박람회 단위로 실립니다.','키가 <code>expoId</code>라 한 박람회의 변경은 같은 파티션에 순서대로 쌓이고, 받는 쪽은 <code>version</code>이 더 큰 메시지만 반영합니다.','사본은 표시용 값에만 씁니다. 권한 확인, 정원 판정, 취소 기한은 여전히 Expo에 HTTP로 묻습니다.','Expo는 이벤트를 outbox 테이블(<code>tb_expo_event_outbox</code>)에 먼저 쌓고 릴레이가 발행합니다. 삭제는 null tombstone이 아니라 <code>deleted: true</code> JSON으로 보냅니다.','발행(<code>KAFKA_EXPO_EVENTS_ENABLED</code>)과 각 서버의 구독(<code>KAFKA_EXPO_PROJECTION_ENABLED</code> 등) 모두 기능 플래그로 켜며, 기본값은 꺼짐입니다.'],
   src:'Expo <code>docs/expo-change-events.md</code> (Expo #212), Application <code>docs/expo-projection.md</code>'},
  {g:'참가자',id:'participant-registered',name:'user.participant.registered',from:['user'],to:['notification'],key:'participationType:participantId',dlq:'notification.sms.requested.dlq',
