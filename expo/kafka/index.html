@@ -280,7 +280,7 @@ const cnt=id=>E[id].g.reduce((n,g)=>n+g[1].length,0);
 function showEnt(id){current('e'+id);hl(x=>x===id);const e=E[id];$('title').textContent=S[id]+' 저장소';$('desc').textContent=`${e.db} · ${cnt(id)}개 항목`;
   $('detail').innerHTML=(ER[id]?'<div class="ph">ERD<span class="hint">선 = 실제 FK 제약 · 다른 서버 ID는 선 없이 컬럼만</span></div><div class="erd" id="erd">그리는 중…</div>':'')+'<div class="ph">테이블<span class="hint">다른 서버 데이터는 FK 없이 ID로만 참조</span></div>'+(e.note?`<div class="why" style="margin-top:16px">${e.note}</div>`:'')+
    e.g.map(([gn,rows])=>`<table><thead><tr><th style="width:34%">${gn}</th><th>용도</th><th style="width:28%">주요 컬럼</th></tr></thead><tbody>`+rows.map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td class="file">${r[2]}</td></tr>`).join('')+'</tbody></table>').join('');drawErd(id)}
-let erdSeq=0;async function drawErd(id,el='erd'){if(!ER[id])return;if(!window.mermaid)await new Promise(r=>addEventListener('mm',r,{once:true}));const box=$(el);if(!box)return;
+let erdSeq=0;async function drawErd(id,el='erd'){if(id!=='all'&&!ER[id])return;if(!window.mermaid)await new Promise(r=>addEventListener('mm',r,{once:true}));const box=$(el);if(!box)return;
   try{const flow=async k=>{let h='';for(const src of ER[k])h+=(await mermaid.render('erd'+(++erdSeq),src)).svg;return '<div class="flow">'+h+'</div>'};let svg;
     if(id==='all'){svg='';for(const k of ['expo','user','application','form','attendance'])svg+=`<section><h3>${S[k]} <small>${E[k].db} · 테이블 ${ER[k].reduce((n,x)=>n+(x.match(/^\s*\w+\s*\{/gm)||[]).length,0)}개</small></h3>${await flow(k)}</section>`;svg='<div class="grid">'+svg+'</div>'}
     else svg=await flow(id);if($(el)!==box)return;
