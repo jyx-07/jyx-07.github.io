@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Expo Kafka 흐름도</title>
+<title>Expo Kafka 토픽 표</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
 :root{--a:#578DF7;--a2:rgba(87,141,247,.12);--a3:rgba(87,141,247,.06);--bg:#f5f7fb;--card:#fff;--fg:#1a1d23;--mut:#6b7280;--soft:#a3a9b3;--line:#e6e9ef}
@@ -41,20 +41,33 @@ svg#d{display:block;width:100%;min-width:980px;height:auto}
 .meta div:nth-child(odd){color:var(--mut)}
 .chip{display:inline-block;background:var(--a2);color:var(--a);border-radius:6px;padding:1px 8px;margin:0 4px 4px 0;font-weight:600;font-size:12.5px}
 .foot{margin-top:14px;font-size:12.5px;color:var(--mut)}
+.board{padding:6px}
+table.mx{width:100%;border-collapse:separate;border-spacing:6px;min-width:980px}
+.mx th{font-size:13px;font-weight:600;color:var(--mut);padding:6px 4px;text-align:center}
+.mx th.l{text-align:left;padding-left:12px}
+.mx td{height:46px;border-radius:10px;background:var(--bg);text-align:center;font-size:12.5px;font-weight:700}
+.mx td.t{background:transparent;text-align:left;padding-left:12px;font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--fg);white-space:nowrap}
+.mx td.w{background:transparent;text-align:left;font-weight:400;color:var(--mut);font-size:13px;padding-left:10px}
+.mx tr.g td{height:auto;background:transparent;text-align:left;padding:14px 12px 0;font-size:12px;color:var(--a);letter-spacing:.06em}
+.mx tbody tr.r{cursor:pointer}
+.mx tr.r:hover td.t,.mx tr.r.sel td.t{color:var(--a)}
+.mx tr.r.sel td.w{color:var(--fg)}
+b.pub,.mx td.pub{background:var(--a);color:#fff}
+b.sub,.mx td.sub{background:var(--a2);color:var(--a);box-shadow:inset 0 0 0 1.5px var(--a)}
+b.pub,b.sub{display:inline-block;border-radius:6px;padding:1px 9px;font-size:12px}
+.mx td.both{background:linear-gradient(90deg,var(--a) 50%,var(--a2) 50%);color:#fff}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>Expo Kafka 흐름도</h1>
+    <h1>Expo Kafka 토픽 표</h1>
     <span>School-of-Company Expo-*-Server · 기본 브랜치 코드 기준 · 2026-12-14</span>
     <div class="legend">
-      <span><svg width="14" height="14"><rect x="2" y="2" width="10" height="10" rx="2" fill="#578DF7"/></svg>발행</span>
-      <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="#578DF7" stroke-width="2.5"/></svg>구독</span>
-      <span>줄을 누르면 아래에 상세</span>
+      <span><b class="pub">발행</b></span><span><b class="sub">구독</b></span><span>행을 누르면 아래에 상세</span>
     </div>
   </div>
-  <div class="board"><svg id="d" role="img" aria-label="서비스별 Kafka 토픽 발행·구독 흐름도"></svg></div>
+  <div class="board"><table class="mx" id="mx"></table></div>
   <div class="card" id="card"></div>
   <p class="foot">레포 10개를 읽고 정리했습니다. Excel · Gateway · Config · Spo는 Kafka를 쓰지 않습니다. 운영 브로커를 조회한 것은 아니며, 토픽 이름은 코드 기본값 기준입니다. 이전에 있던 <code>expo.applicant-count.updated</code>는 발행처가 없어 구독 코드가 삭제됐습니다.</p>
 </div>
@@ -109,38 +122,14 @@ const T=[
 ];
 const SHORT={"expo-changed": "Expo에 매번 묻지 않게, 박람회 사본을 각 서버에 둔다", "participant-registered": "등록은 바로 끝내고, QR 문자는 Notification이 보낸다", "standard-created": "HTTP 집계 요청이 실패해도 Expo가 다시 처리할 수 있게", "sms-requested": "문자는 Notification 한 곳에서만 보낸다", "qr-sms-sent": "예전 sms-try HTTP 호출을 이벤트로 바꿨다", "promoted": "대기 → 확정 승급을 알린다", "offer": "전날 0시부터는 자동 확정 대신 제안 → 수락", "survey-submit": "Form은 답변을 저장하지 않고 User가 저장한다", "survey-result": "저장됐는지 알려줘야 Form이 재발행을 멈춘다"};
 const COLS=['expo','application','form','user','attendance','notification'];
-const NS='http://www.w3.org/2000/svg',d=document.getElementById('d');
-const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
-const X0=30,CW=118,TOPY=56,RH=58,GH=34,WHYX=X0+CW*COLS.length+24,W=1200;
-const cx=i=>X0+CW*i+CW/2;
-let y=TOPY,rows=[],g0='';
-T.forEach((t,i)=>{if(t.g!==g0){y+=GH;g0=t.g;rows.push({grp:t.g,y})}rows.push({i,y:y+RH/2});y+=RH});
-const H=y+16;d.setAttribute('viewBox',`0 0 ${W} ${H}`);
-const defs=el('defs',{},d);const m=el('marker',{id:'ah',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);el('path',{d:'M1 1L9 5L1 9',fill:'none',stroke:'#578DF7','stroke-width':2},m);
-COLS.forEach((c,i)=>{const g=el('g',{class:'col'},d);
-  el('rect',{x:X0+CW*i+8,y:8,width:CW-16,height:36,rx:10},g);
-  el('text',{class:'h',x:cx(i),y:31,'text-anchor':'middle'},g).textContent=N[c];
-  el('line',{x1:cx(i),y1:50,x2:cx(i),y2:H-8},g)});
-el('text',{class:'h',x:WHYX,y:31,style:'font-size:15px;font-weight:700;fill:var(--mut)'},d).textContent='왜 만들었나';
-const gRows=el('g',{},d);
-rows.forEach(r=>{if(r.grp){el('text',{class:'grp',x:X0+8,y:r.y-8},gRows).textContent=r.grp;return}
-  const t=T[r.i],g=el('g',{class:'row'+(t.from.length?'':' ghost'),'data-i':r.i},gRows);
-  el('rect',{class:'hit',x:X0,y:r.y-RH/2+3,width:W-X0-10,height:RH-6,rx:10},g);
-  const idx=[...t.from,...t.to].map(s=>COLS.indexOf(s)),lo=Math.min(...idx),hi=Math.max(...idx),by=r.y+8;
-  // 발행 → 구독 방향으로 화살표: 구독자가 발행자 양쪽에 있으면 양쪽으로 뻗는다
-  const pIdx=t.from.map(s=>COLS.indexOf(s));
-  const pl=Math.min(...pIdx),ph=Math.max(...pIdx);
-  if(hi>ph)el('path',{class:'bar',d:`M${cx(ph)} ${by} H${cx(hi)-9}`,'marker-end':'url(#ah)'},g);
-  if(lo<pl)el('path',{class:'bar',d:`M${cx(pl)} ${by} H${cx(lo)+9}`,'marker-end':'url(#ah)'},g);
-  if(ph>pl)el('path',{class:'bar',d:`M${cx(pl)} ${by} H${cx(ph)}`},g);
-  t.to.forEach(s=>el('circle',{class:'c',cx:cx(COLS.indexOf(s)),cy:by,r:7},g));
-  t.from.forEach(s=>el('rect',{class:'p',x:cx(COLS.indexOf(s))-7,y:by-7,width:14,height:14,rx:3},g));
-  const mid=(cx(lo)+cx(hi))/2;
-  el('text',{class:'tp',x:mid,y:by-14,'text-anchor':'middle'},g).textContent=t.name;
-  el('text',{class:'why',x:WHYX,y:by+5},g).textContent=SHORT[t.id];
-  g.onclick=()=>show(r.i)});
+const mx=document.getElementById('mx');let g0='',body='';
+T.forEach((t,i)=>{if(t.g!==g0){g0=t.g;body+=`<tr class="g"><td colspan="${COLS.length+2}">${t.g}</td></tr>`}
+ body+=`<tr class="r" data-i="${i}"><td class="t">${t.name}</td>`+COLS.map(c=>{const p=t.from.includes(c),q=t.to.includes(c);
+  return p?'<td class="pub">발행</td>':q?'<td class="sub">구독</td>':'<td></td>'}).join('')+`<td class="w">${SHORT[t.id]}</td></tr>`});
+mx.innerHTML='<thead><tr><th class="l">토픽</th>'+COLS.map(c=>`<th>${N[c]}</th>`).join('')+'<th class="l">왜 만들었나</th></tr></thead><tbody>'+body+'</tbody>';
+mx.onclick=e=>{const r=e.target.closest('tr.r');if(r)show(+r.dataset.i)};
 const card=document.getElementById('card'),chips=a=>a.map(x=>`<span class="chip">${N[x]}</span>`).join('');
-function show(i){const t=T[i];d.querySelectorAll('.row').forEach(r=>r.classList.toggle('sel',+r.dataset.i===i));
+function show(i){const t=T[i];mx.querySelectorAll('tr.r').forEach(r=>r.classList.toggle('sel',+r.dataset.i===i));
   card.innerHTML=`<div><h2>${t.name}</h2><p class="lead">${t.why}</p><ul>${t.more.map(x=>`<li>${x}</li>`).join('')}</ul></div>
   <div class="meta"><div>발행</div><div>${chips(t.from)}</div><div>구독</div><div>${chips(t.to)}</div><div>메시지 키</div><div><code>${t.key}</code></div><div>실패 처리</div><div><code>${t.dlq}</code></div><div>출처</div><div>${t.src}</div></div>`}
 show(0);
