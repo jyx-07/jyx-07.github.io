@@ -3,137 +3,209 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Expo Kafka 토픽 표</title>
+<title>Expo Kafka 인수인계 가이드</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <style>
-:root{--a:#578DF7;--a2:rgba(87,141,247,.12);--a3:rgba(87,141,247,.06);--bg:#f5f7fb;--card:#fff;--fg:#1a1d23;--mut:#6b7280;--soft:#a3a9b3;--line:#e6e9ef}
-@media(prefers-color-scheme:dark){:root{--a2:rgba(87,141,247,.2);--a3:rgba(87,141,247,.08);--bg:#0f1115;--card:#171a20;--fg:#e9ecf1;--mut:#9ba2ad;--soft:#5d636d;--line:#272b33}}
+:root{--a:#578DF7;--a-d:#3d6fd6;--a-bg:#eef3fe;--a-bd:#c9d9fc;--bg:#f7f8fa;--card:#fff;--fg:#191c21;--mut:#5f6670;--soft:#959ba5;--line:#e4e7ec;--warn:#c2410c;--warn-bg:#fff4ed}
+@media(prefers-color-scheme:dark){:root{--a-d:#8fb2fa;--a-bg:#172443;--a-bd:#2c4373;--bg:#0f1114;--card:#171a1f;--fg:#eceef1;--mut:#a3a9b2;--soft:#6b717b;--line:#2a2e35;--warn:#fb923c;--warn-bg:#2a1a10}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 "Pretendard Variable",Pretendard,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1240px;margin:0 auto;padding:36px 24px 72px}
-.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:18px}
-.top h1{margin:0;font-size:22px;font-weight:700}
-.top span{color:var(--mut);font-size:13px}
-.legend{margin-left:auto;display:flex;gap:16px;font-size:13px;color:var(--mut);align-items:center}
-.legend svg{vertical-align:middle;margin-right:4px}
-.board{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 8px 8px;overflow-x:auto}
-svg#d{display:block;width:100%;min-width:980px;height:auto}
-.col text.h{font-size:15px;font-weight:700;fill:var(--fg)}
-.col line{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 5}
-.col rect{fill:var(--a3)}
-.grp{font-size:12px;font-weight:700;fill:var(--a);letter-spacing:.06em}
-.row{cursor:pointer}
-.row .hit{fill:transparent}
-.row:hover .hit,.row.sel .hit{fill:var(--a2)}
-.row .bar{stroke:var(--a);stroke-width:2.5;fill:none}
-.row .tp{font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;fill:var(--a)}
-.row .why{font-size:13.5px;fill:var(--mut)}
-.row .p{fill:var(--a)}
-.row .c{fill:var(--card);stroke:var(--a);stroke-width:2.5}
-.row.ghost .bar{stroke-dasharray:5 5;opacity:.5}
-.card{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 26px;display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
-@media(max-width:860px){.card{grid-template-columns:1fr}}
-.card h2{margin:0 0 4px;font:700 18px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--a)}
-.card .lead{margin:0 0 12px;font-size:15.5px}
-.card ul{margin:0;padding-left:18px;color:var(--mut);font-size:14px}.card li{margin:4px 0}
-.card code{font:12.5px ui-monospace,Menlo,monospace;background:var(--a3);color:var(--fg);padding:1px 5px;border-radius:4px}
-.meta{display:grid;grid-template-columns:84px 1fr;gap:6px 12px;font-size:13.5px;align-content:start}
-.meta div:nth-child(odd){color:var(--mut)}
-.chip{display:inline-block;background:var(--a2);color:var(--a);border-radius:6px;padding:1px 8px;margin:0 4px 4px 0;font-weight:600;font-size:12.5px}
-.foot{margin-top:14px;font-size:12.5px;color:var(--mut)}
-.board{padding:6px}
-table.mx{width:100%;border-collapse:separate;border-spacing:6px;min-width:980px}
-.mx th{font-size:13px;font-weight:600;color:var(--mut);padding:6px 4px;text-align:center}
-.mx th.l{text-align:left;padding-left:12px}
-.mx th:not(.l){width:96px}
-.mx td{height:46px;border-radius:10px;background:var(--bg);text-align:center;font-size:12.5px;font-weight:700}
-.mx td.t{background:transparent;text-align:left;padding-left:12px;font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--fg);white-space:nowrap}
-.mx td.w{background:transparent;text-align:left;font-weight:400;color:var(--mut);font-size:13px;padding-left:10px}
-.mx tr.g td{height:auto;background:transparent;text-align:left;padding:14px 12px 0;font-size:12px;color:var(--a);letter-spacing:.06em}
-.mx tbody tr.r{cursor:pointer}
-.mx tr.r:hover td.t,.mx tr.r.sel td.t{color:var(--a)}
-.mx tr.r.sel td.w{color:var(--fg)}
-b.pub,.mx td.pub{background:var(--a);color:#fff}
-b.sub,.mx td.sub{background:var(--a2);color:var(--a);box-shadow:inset 0 0 0 1.5px var(--a)}
-b.pub,b.sub{display:inline-block;border-radius:6px;padding:1px 9px;font-size:12px}
-.mx td.both{background:linear-gradient(90deg,var(--a) 50%,var(--a2) 50%);color:#fff}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 "Pretendard Variable",Pretendard,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:48px 24px 96px}
+code{font:.85em ui-monospace,SFMono-Regular,Menlo,monospace}
+header h1{font-size:28px;font-weight:700;margin:0 0 6px;letter-spacing:-.01em}
+header p{margin:0;color:var(--mut)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 8px}
+nav a{font-size:13.5px;font-weight:600;text-decoration:none;color:var(--mut);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px}
+nav a:hover{color:var(--a);border-color:var(--a-bd)}
+h2{font-size:20px;font-weight:700;margin:56px 0 4px;display:flex;align-items:center;gap:10px}
+h2 .n{width:26px;height:26px;border-radius:8px;background:var(--a);color:#fff;font-size:14px;display:grid;place-items:center}
+.desc{color:var(--mut);margin:0 0 18px}
+
+/* 시나리오 */
+.sc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:14px}
+.sc h3{margin:0 0 2px;font-size:17px}
+.sc .q{color:var(--mut);font-size:14px;margin:0 0 18px}
+.chain{display:flex;align-items:stretch;flex-wrap:wrap;gap:0;row-gap:14px}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:150px;max-width:230px}
+.step .who{font-size:12px;font-weight:700;color:var(--a-d);letter-spacing:.02em}
+.step .what{font-size:14px;font-weight:600;line-height:1.45}
+.step .sub{font-size:12.5px;color:var(--mut);line-height:1.45;margin-top:2px}
+.step.start{background:transparent;border-style:dashed}
+.step.start .who{color:var(--soft)}
+.step.many{display:flex;flex-direction:column;gap:6px;max-width:260px}
+.step.many span{font-size:13px;font-weight:600}
+.step.many span em{font-style:normal;font-weight:400;color:var(--mut)}
+.arrow{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 6px;min-width:64px}
+.arrow .ln{width:100%;height:2px;background:var(--a);position:relative;min-width:40px}
+.arrow .ln::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--a);border-right:0}
+.arrow.plain .ln{background:var(--line)}.arrow.plain .ln::after{border-left-color:var(--soft)}
+.topic{display:inline-block;margin-bottom:6px;background:var(--a);color:#fff;font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.why{margin-top:16px;padding:10px 14px;border-radius:10px;background:var(--a-bg);font-size:13.5px;color:var(--fg)}
+.why b{color:var(--a-d)}
+.branch{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.branch .lbl{font-size:12.5px;font-weight:700;color:var(--mut);margin-bottom:10px}
+
+/* 표 */
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;font-weight:600;color:var(--mut);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.t code{color:var(--a-d);font-weight:600;font-size:13px}
+.svc{display:inline-block;font-size:12.5px;font-weight:600;border-radius:6px;padding:1px 8px;margin:1px 2px 1px 0;background:var(--bg);border:1px solid var(--line)}
+.svc.p{background:var(--a);border-color:var(--a);color:#fff}
+.dim{color:var(--soft)}
+
+/* 운영 체크 */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.box h3{margin:0 0 10px;font-size:16px}
+.box ul{margin:0;padding-left:18px;font-size:14px}.box li{margin:6px 0}
+.box.warn{border-color:transparent;background:var(--warn-bg)}.box.warn h3{color:var(--warn)}
+.flag{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px}
+.flag code{color:var(--a-d)}
+.foot{margin-top:40px;color:var(--soft);font-size:12.5px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top">
-    <h1>Expo Kafka 토픽 표</h1>
-    <span>School-of-Company Expo-*-Server · 기본 브랜치 코드 기준 · 2026-12-14</span>
-    <div class="legend">
-      <span><b class="pub">발행</b></span><span><b class="sub">구독</b></span><span>행을 누르면 아래에 상세</span>
-    </div>
+<header>
+  <h1>Expo Kafka 인수인계 가이드</h1>
+  <p>School-of-Company <code>Expo-*-Server</code> 10개 레포의 코드와 문서를 읽고 정리했습니다 · 2026-12-14 기준</p>
+  <nav><a href="#flows">상황별 흐름</a><a href="#topics">토픽 전체 목록</a><a href="#ops">운영할 때 알아둘 것</a></nav>
+</header>
+
+<h2 id="flows"><span class="n">1</span>상황별 흐름</h2>
+<p class="desc">"이 일이 생기면 어떤 서버가 어떤 토픽으로 무엇을 넘기나"를 순서대로 그렸습니다. 파란 라벨이 Kafka 토픽입니다.</p>
+
+<div class="sc">
+  <h3>박람회 정보가 바뀌었을 때</h3>
+  <p class="q">관리자가 박람회 · 프로그램 · 사전등록 회차를 만들거나 고치거나 지운 경우</p>
+  <div class="chain">
+    <div class="step start"><div class="who">관리자</div><div class="what">박람회 수정</div></div>
+    <div class="arrow plain"><div class="ln"></div></div>
+    <div class="step"><div class="who">EXPO</div><div class="what">변경 후 전체 상태를 발행</div><div class="sub">outbox에 저장 → 릴레이가 전송</div></div>
+    <div class="arrow"><span class="topic">expo.expo.changed</span><div class="ln"></div></div>
+    <div class="step many"><div class="who">5개 서버가 각자 사본 갱신</div>
+      <span>Application <em>— 단체 문자의 행사명</em></span><span>Form <em>— 박람회 기간</em></span><span>User · Attendance · Notification</span></div>
   </div>
-  <div class="board"><table class="mx" id="mx"></table></div>
-  <div class="card" id="card"></div>
-  <p class="foot">레포 10개를 읽고 정리했습니다. Excel · Gateway · Config · Spo는 Kafka를 쓰지 않습니다. 운영 브로커를 조회한 것은 아니며, 토픽 이름은 코드 기본값 기준입니다. 이전에 있던 <code>expo.applicant-count.updated</code>는 발행처가 없어 구독 코드가 삭제됐습니다.</p>
+  <div class="why"><b>왜?</b> 다른 서버들이 박람회 정보를 쓸 때마다 Expo의 <code>/internal/expo/**</code>를 HTTP로 불러야 했습니다. 이 호출을 줄이려고 각 서버에 읽기 전용 사본을 둡니다. 단, 권한 확인 · 정원 판정 · 취소 기한처럼 늦으면 안 되는 값은 지금도 Expo에 HTTP로 묻습니다.</div>
 </div>
-<script>
-const N={user:'User',expo:'Expo',application:'Application',form:'Form',attendance:'Attendance',notification:'Notification'};
-const T=[
- {g:'박람회',id:'expo-changed',name:'expo.expo.changed',from:['expo'],to:['application','attendance','form','user','notification'],key:'expoId',dlq:'expo.expo.changed.dlt',
-  sum:'박람회 전체 상태를 퍼뜨려 각 서버가 사본을 둠',
-  why:'여러 서버가 박람회 제목 · 기간 같은 정보를 쓰는데, 그때마다 Expo의 <code>/internal/expo/**</code>를 HTTP로 불러야 했습니다. 이 동기 조회를 줄이려고, 박람회가 바뀔 때마다 Expo가 <b>변경 후 전체 상태</b>를 발행하고 받는 쪽이 자기 DB에 읽기 전용 사본(projection)을 두도록 했습니다.',
-  more:['프로그램 · 연수 프로그램 · 사전등록 회차도 별도 토픽 없이 이 토픽에 박람회 단위로 실립니다.','키가 <code>expoId</code>라 한 박람회의 변경은 같은 파티션에 순서대로 쌓이고, 받는 쪽은 <code>version</code>이 더 큰 메시지만 반영합니다.','사본은 표시용 값에만 씁니다. 권한 확인, 정원 판정, 취소 기한은 여전히 Expo에 HTTP로 묻습니다.','Expo는 이벤트를 outbox 테이블(<code>tb_expo_event_outbox</code>)에 먼저 쌓고 릴레이가 발행합니다. 삭제는 null tombstone이 아니라 <code>deleted: true</code> JSON으로 보냅니다.','발행(<code>KAFKA_EXPO_EVENTS_ENABLED</code>)과 각 서버의 구독(<code>KAFKA_EXPO_PROJECTION_ENABLED</code> 등) 모두 기능 플래그로 켜며, 기본값은 꺼짐입니다.'],
-  src:'Expo <code>docs/expo-change-events.md</code> (Expo #212), Application <code>docs/expo-projection.md</code>'},
- {g:'참가자',id:'participant-registered',name:'user.participant.registered',from:['user'],to:['notification'],key:'participationType:participantId',dlq:'notification.sms.requested.dlq',
-  sum:'참가자 등록 → QR 문자 발송',
-  why:'참가자가 등록되면 입장용 QR 링크를 문자로 보내야 합니다. 등록 API가 문자 발송까지 기다리면 느리고, 문자 업체 장애가 등록 실패로 이어집니다. 그래서 User는 등록과 같은 트랜잭션에 이벤트를 outbox로 남기고, 발송은 Notification이 맡습니다.',
-  more:['일반 참가자 PRE/FIELD 신규 등록, 현장 방문 등록, 연수생 FIELD 등록 때 발행합니다. 연수생 PRE는 발행하지 않습니다.','이미 등록한 사람이 다시 신청하면 기존 QR을 돌려주고 이벤트는 만들지 않습니다. 동행자를 추가한 경우에는 새 동행자만 담아 발행합니다.','동행자가 있으면 대표자 번호로 한 통에 모든 링크를 묶어 보냅니다.'],
-  src:'Notification <code>docs/events-and-config.md</code>'},
- {g:'참가자',id:'standard-created',name:'user.standard-participant.created',from:['user'],to:['expo'],key:'expoId:participantId',dlq:'user.standard-participant.created.dlt',
-  sum:'일반 참가자 생성을 Expo 집계에 반영',
-  why:'Expo는 박람회별 일반 참가자 수를 참가자 원장(ledger)으로 집계합니다. 집계는 원래 HTTP <code>PUT .../standard-registrations</code>로 요청하는데, 이 호출이 실패하면 집계에서 빠지는 참가자가 생깁니다. User 코드 주석에 따르면 이 이벤트는 <b>장애 복구용</b>으로, Expo가 집계에서 빠진 참가자를 다시 처리할 수 있게 합니다. HTTP 호출도 그대로 남아 있어서 두 경로가 함께 동작합니다.',
-  more:['같은 참가자가 두 번 와도 원장의 <code>(expo_id, participant_id)</code> 유일 조건 덕분에 숫자가 한 번만 늘어납니다.','DB 커밋 뒤에만 오프셋을 커밋합니다. 일시적인 DB 장애만 5번(최대 25초) 재시도하고, 그 밖의 실패는 바로 DLT로 보냅니다.'],
-  src:'User <code>RegistrationEventType.kt</code>, Expo <code>docs/standard-created-consumer.md</code> (Expo #53, User #50)'},
- {g:'알림',id:'sms-requested',name:'notification.sms.requested',from:['expo','application','form'],to:['notification'],key:'eventId',dlq:'notification.sms.requested.dlq',
-  sum:'모든 일반 문자 발송 요청의 입구',
-  why:'문자는 Notification 한 곳에서만 보내고, 다른 서버는 이 토픽에 "이 번호로 이런 문자를 보내 달라"고 요청만 합니다. 레포 문서에는 Notification이 문자 발송 이력의 원천이라고 적혀 있고, 발신번호 · 재시도 · 실패 처리를 한곳에 모으려는 목적으로 보입니다 <span class="mut">(추정: 직접 적힌 이유는 없음)</span>.',
-  more:['<code>type</code>으로 구분합니다: <code>DRAW_RESULT</code>(Form 설문 추첨 당첨), <code>CUSTOM</code>(Expo 연수 안내 등 본문을 직접 만든 문자), <code>PROGRAM_CONFIRMED</code> · <code>PROGRAM_CANCELLED</code> 등(Application 신청 결과).','재시도 횟수(<code>sms.eventMaxAttempts</code>)를 넘기면 <code>.dlq</code>로 옮깁니다. 발송 결과를 알 수 없는 경우도 중복 발송을 막으려고 재시도 없이 바로 <code>.dlq</code>로 보냅니다.','메시지 키는 서버마다 다릅니다: Expo · Application은 <code>eventId</code>, Form은 <code>surveyId</code>.'],
-  src:'Notification <code>docs/events-and-config.md</code>, <code>docs/notification-42-admin-message-history.md</code>, Application <code>docs/application-result-notifications.md</code>'},
- {g:'알림',id:'qr-sms-sent',name:'notification.qr-sms.sent',from:['notification'],to:['user'],key:'—',dlq:'notification.qr-sms.sent.dlt',
-  sum:'QR 문자 발송 완료 → User가 발송 횟수 기록',
-  why:'User는 참가자별 QR 문자 발송 횟수(<code>smsTryTime</code>)를 기록합니다. 예전에는 Notification이 User의 <code>sms-try</code> HTTP API를 호출해서 올렸는데, 이를 이벤트로 바꾼 것입니다. 지금 코드에서 이 횟수로 재발송을 막지는 않습니다.',
-  more:['일반 참가자만 발행합니다. <code>CUSTOM</code> 문자는 발행하지 않습니다.','User는 같은 <code>eventId</code>를 한 번만 반영하고, 해석할 수 없는 이벤트는 재시도 없이 DLT로 보냅니다.'],
-  src:'User <code>QrSmsSentEventConsumer.kt</code>, Notification README'},
- {g:'알림',id:'promoted',name:'application.program-session.promoted',from:['application'],to:['notification'],key:'eventId',dlq:'—',
-  sum:'대기자 → 확정 승급 안내 문자',
-  why:'프로그램 대기자가 빈자리로 승급(WAITING → CONFIRMED)되면 바로 알려야 합니다. 승급은 Application 안의 트랜잭션에서 일어나고, 문자는 Notification 담당이라 이벤트로 넘깁니다.',
-  more:['한 메시지에 승급 한 건만 담습니다.','Application DB 트리거가 WAITING 이력이 있는 신청의 CONFIRMED를 승급으로 표시해 outbox(<code>tb_program_session_event</code>)에 쌓고, 스케줄러가 발행합니다.','승급 제안(오퍼)과 따로 둔 이유: 오퍼는 "확정"을 뜻하지 않기 때문입니다.'],
-  src:'Application <code>ProgramPromotionPublisher.kt</code>, <code>V15__program_promotion_publisher.sql</code>'},
- {g:'알림',id:'offer',name:'application.promotion-offer.requested',from:['application'],to:['notification'],key:'eventId',dlq:'—',
-  sum:'승급 제안(오퍼) 문자 발송 요청',
-  why:'회차 시작 전날 00시(KST)부터는 빈자리가 나도 대기자를 자동으로 확정하지 않습니다. 대기열 맨 앞 사람에게 자리를 잠시 잡아 두고 "이 자리를 받을지" 제안을 보내, 대표자가 수락해야 확정합니다. 이 제안 문자를 보내 달라는 요청이 이 토픽입니다. 그 전까지는 위의 자동 승급이 적용됩니다.',
-  more:['09~18시(KST) 발송 시간대에만 발행합니다.','Notification은 보내기 직전에 <code>POST /internal/promotion-offers/check</code>로 아직 유효한 제안인지 다시 확인하고, 결과는 <code>/deliveries</code>로 알려줍니다.'],
-  src:'Application <code>docs/promotion-offer.md</code>, Notification <code>docs/notification-52-promotion-offer.md</code>'},
- {g:'설문',id:'survey-submit',name:'survey.answer.submit',from:['form'],to:['user'],key:'eventId',dlq:'survey.answer.submit.dlt',
-  sum:'사전 신청자 설문 답변을 User에 전달',
-  why:'Form은 설문 답변 데이터를 직접 저장하지 않기로 했고(2026-09-25 결정), 답변은 User가 Kafka로 받아 비동기로 저장합니다(Form #29). 제출 API는 Form DB에 접수 기록(outbox)만 남기고 응답하며, 릴레이가 30초마다 Kafka로 넘깁니다.',
-  more:['결과를 못 받으면 같은 <code>eventId</code>로 5분 → 10분 → 20분 → 30분 간격(약간의 지터 포함), 최대 5번 재발행합니다.','제출할 때 참가자 확인(<code>/internal/participants/resolve</code>)은 여전히 User에 HTTP로 합니다.','v2 이벤트는 제출 당시 문항 스냅샷을 함께 실어서, 나중에 설문을 수정해도 답변의 의미가 바뀌지 않습니다.'],
-  src:'Form README, <code>survey-answer.service.ts</code>, <code>survey-answer-relay.service.ts</code>'},
- {g:'설문',id:'survey-result',name:'survey.answer.result',from:['user'],to:['form'],key:'eventId',dlq:'—',
-  sum:'설문 처리 결과(저장/거절) 회신',
-  why:'Form은 보낸 답변이 실제로 저장됐는지 알아야 재발행을 멈출 수 있습니다. User가 처리 결과(<code>STORED</code> / <code>REJECTED</code>)를 이 토픽으로 돌려줍니다.',
-  more:['User는 저장을 커밋한 뒤 결과를 발행하고, 발행까지 성공해야 오프셋을 커밋합니다.','결과 이벤트가 유실되는 경우를 대비해 Form이 매시간 User API로 처리 결과를 대조합니다(기본 꺼짐).'],
-  src:'User <code>SurveyAnswerEventConsumer.kt</code>, Form README'},
-];
-const SHORT={"expo-changed": "Expo에 매번 묻지 않게, 박람회 사본을 각 서버에 둔다", "participant-registered": "등록은 바로 끝내고, QR 문자는 Notification이 보낸다", "standard-created": "HTTP 집계 요청이 실패해도 Expo가 다시 처리할 수 있게", "sms-requested": "문자는 Notification 한 곳에서만 보낸다", "qr-sms-sent": "예전 sms-try HTTP 호출을 이벤트로 바꿨다", "promoted": "대기 → 확정 승급을 알린다", "offer": "전날 0시부터는 자동 확정 대신 제안 → 수락", "survey-submit": "Form은 답변을 저장하지 않고 User가 저장한다", "survey-result": "저장됐는지 알려줘야 Form이 재발행을 멈춘다"};
-const COLS=['expo','application','form','user','attendance','notification'];
-const mx=document.getElementById('mx');let g0='',body='';
-T.forEach((t,i)=>{if(t.g!==g0){g0=t.g;body+=`<tr class="g"><td colspan="${COLS.length+2}">${t.g}</td></tr>`}
- body+=`<tr class="r" data-i="${i}"><td class="t">${t.name}</td>`+COLS.map(c=>{const p=t.from.includes(c),q=t.to.includes(c);
-  return p?'<td class="pub">발행</td>':q?'<td class="sub">구독</td>':'<td></td>'}).join('')+`<td class="w">${SHORT[t.id]}</td></tr>`});
-mx.innerHTML='<thead><tr><th class="l">토픽</th>'+COLS.map(c=>`<th>${N[c]}</th>`).join('')+'<th class="l">왜 만들었나</th></tr></thead><tbody>'+body+'</tbody>';
-mx.onclick=e=>{const r=e.target.closest('tr.r');if(r)show(+r.dataset.i)};
-const card=document.getElementById('card'),chips=a=>a.map(x=>`<span class="chip">${N[x]}</span>`).join('');
-function show(i){const t=T[i];mx.querySelectorAll('tr.r').forEach(r=>r.classList.toggle('sel',+r.dataset.i===i));
-  card.innerHTML=`<div><h2>${t.name}</h2><p class="lead">${t.why}</p><ul>${t.more.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-  <div class="meta"><div>발행</div><div>${chips(t.from)}</div><div>구독</div><div>${chips(t.to)}</div><div>메시지 키</div><div><code>${t.key}</code></div><div>실패 처리</div><div><code>${t.dlq}</code></div><div>출처</div><div>${t.src}</div></div>`}
-show(0);
-</script>
+
+<div class="sc">
+  <h3>참가자가 등록했을 때</h3>
+  <p class="q">일반 참가자 사전/현장 등록, 현장 방문 등록, 연수생 현장 등록</p>
+  <div class="chain">
+    <div class="step start"><div class="who">참가자</div><div class="what">등록</div></div>
+    <div class="arrow plain"><div class="ln"></div></div>
+    <div class="step"><div class="who">USER</div><div class="what">참가자 저장 + 이벤트 기록</div><div class="sub">같은 트랜잭션의 outbox</div></div>
+    <div class="arrow"><span class="topic">user.participant.registered</span><div class="ln"></div></div>
+    <div class="step"><div class="who">NOTIFICATION</div><div class="what">QR 링크 문자 발송</div><div class="sub">동행자 링크도 한 통에</div></div>
+    <div class="arrow"><span class="topic">notification.qr-sms.sent</span><div class="ln"></div></div>
+    <div class="step"><div class="who">USER</div><div class="what">QR 발송 횟수 +1</div><div class="sub">일반 참가자만</div></div>
+  </div>
+  <div class="branch"><div class="lbl">동시에 (일반 참가자가 새로 생긴 경우)</div>
+  <div class="chain">
+    <div class="step"><div class="who">USER</div><div class="what">새 일반 참가자 이벤트</div></div>
+    <div class="arrow"><span class="topic">user.standard-participant.created</span><div class="ln"></div></div>
+    <div class="step"><div class="who">EXPO</div><div class="what">박람회별 참가자 수 집계</div><div class="sub">같은 사람은 한 번만 셈</div></div>
+  </div></div>
+  <div class="why"><b>왜?</b> 등록 API가 문자 발송까지 기다리지 않도록 문자는 Notification에 넘깁니다. 참가자 집계는 원래 HTTP로 Expo에 요청하는데, 그게 실패해 빠진 사람을 Expo가 다시 처리할 수 있게 이벤트를 하나 더 보냅니다(장애 복구용). 연수생 사전등록과 단순 재신청은 이벤트를 만들지 않습니다.</div>
+</div>
+
+<div class="sc">
+  <h3>문자를 보내야 할 때</h3>
+  <p class="q">연수 안내, 신청 결과, 설문 추첨 당첨 등 일반 문자</p>
+  <div class="chain">
+    <div class="step many"><div class="who">요청하는 서버</div>
+      <span>Expo <em>— 연수 안내 (CUSTOM)</em></span><span>Application <em>— 신청 확정 · 대기 · 취소</em></span><span>Form <em>— 설문 추첨 당첨</em></span></div>
+    <div class="arrow"><span class="topic">notification.sms.requested</span><div class="ln"></div></div>
+    <div class="step"><div class="who">NOTIFICATION</div><div class="what">SMS · 알림톡 발송</div><div class="sub">실패가 쌓이면 <code>.dlq</code>로</div></div>
+  </div>
+  <div class="why"><b>왜?</b> 문자는 Notification 한 곳에서만 보내고, 다른 서버는 요청만 합니다. 레포 문서상 Notification이 문자 발송 이력의 원천이고, 발신번호 · 재시도 · 실패 처리를 한곳에 모으는 구조입니다. 발송 결과를 알 수 없는 메시지는 중복 발송을 막으려고 재시도 없이 바로 <code>.dlq</code>로 보냅니다.</div>
+</div>
+
+<div class="sc">
+  <h3>대기자 자리가 났을 때</h3>
+  <p class="q">프로그램 신청 취소 등으로 빈자리가 생긴 경우</p>
+  <div class="chain">
+    <div class="step start"><div class="who">상황</div><div class="what">빈자리 발생</div></div>
+    <div class="arrow plain"><div class="ln"></div></div>
+    <div class="step"><div class="who">APPLICATION</div><div class="what">회차 시작 전날 0시 전</div><div class="sub">대기자를 바로 확정</div></div>
+    <div class="arrow"><span class="topic">application.program-session.promoted</span><div class="ln"></div></div>
+    <div class="step"><div class="who">NOTIFICATION</div><div class="what">"확정됐습니다" 문자</div></div>
+  </div>
+  <div class="branch"><div class="lbl">회차 시작 전날 0시(KST) 이후</div>
+  <div class="chain">
+    <div class="step"><div class="who">APPLICATION</div><div class="what">대기 1순위에게 자리 홀드</div><div class="sub">09~18시에만 발행</div></div>
+    <div class="arrow"><span class="topic">application.promotion-offer.requested</span><div class="ln"></div></div>
+    <div class="step"><div class="who">NOTIFICATION</div><div class="what">"받으시겠어요?" 제안 문자</div><div class="sub">보내기 직전 HTTP로 유효한지 재확인</div></div>
+  </div></div>
+  <div class="why"><b>왜 두 개?</b> 행사 직전에는 자동 확정하면 못 오는 사람이 자리를 잡을 수 있어서, 수락해야 확정되는 "제안" 방식으로 바뀝니다. 제안은 확정이 아니므로 승급 완료 토픽과 따로 둡니다.</div>
+</div>
+
+<div class="sc">
+  <h3>설문을 제출했을 때</h3>
+  <p class="q">사전 신청자가 Form에서 설문에 답한 경우</p>
+  <div class="chain">
+    <div class="step start"><div class="who">참가자</div><div class="what">설문 제출</div></div>
+    <div class="arrow plain"><div class="ln"></div></div>
+    <div class="step"><div class="who">FORM</div><div class="what">접수 기록만 남기고 응답</div><div class="sub">릴레이가 30초마다 전송</div></div>
+    <div class="arrow"><span class="topic">survey.answer.submit</span><div class="ln"></div></div>
+    <div class="step"><div class="who">USER</div><div class="what">참가자 확인 후 답변 저장</div></div>
+    <div class="arrow"><span class="topic">survey.answer.result</span><div class="ln"></div></div>
+    <div class="step"><div class="who">FORM</div><div class="what">저장됨 / 거절 반영</div><div class="sub">재발행 중지</div></div>
+  </div>
+  <div class="why"><b>왜?</b> Form은 설문 답변 데이터를 직접 저장하지 않기로 했고(2026-09-25 결정), User가 받아 저장합니다(Form #29). 결과를 못 받으면 Form이 같은 <code>eventId</code>로 5분 → 30분 간격, 최대 5번 다시 보냅니다.</div>
+</div>
+
+<h2 id="topics"><span class="n">2</span>토픽 전체 목록</h2>
+<p class="desc">운영 중인 토픽 9개. 파란 칩이 발행, 흰 칩이 구독입니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>토픽</th><th>발행 → 구독</th><th>키</th><th>실패 시</th></tr></thead>
+<tbody>
+<tr><td class="t"><code>expo.expo.changed</code></td><td><span class="svc p">Expo</span> → <span class="svc">Application</span><span class="svc">Attendance</span><span class="svc">Form</span><span class="svc">User</span><span class="svc">Notification</span></td><td><code>expoId</code></td><td><code>.dlt</code> <span class="dim">(Notification은 .dlq)</span></td></tr>
+<tr><td class="t"><code>user.participant.registered</code></td><td><span class="svc p">User</span> → <span class="svc">Notification</span></td><td><code>type:participantId</code></td><td><code>notification.sms.requested.dlq</code></td></tr>
+<tr><td class="t"><code>user.standard-participant.created</code></td><td><span class="svc p">User</span> → <span class="svc">Expo</span></td><td><code>expoId:participantId</code></td><td><code>.dlt</code></td></tr>
+<tr><td class="t"><code>notification.sms.requested</code></td><td><span class="svc p">Expo</span><span class="svc p">Application</span><span class="svc p">Form</span> → <span class="svc">Notification</span></td><td><code>eventId</code> <span class="dim">(Form은 surveyId)</span></td><td><code>.dlq</code></td></tr>
+<tr><td class="t"><code>notification.qr-sms.sent</code></td><td><span class="svc p">Notification</span> → <span class="svc">User</span></td><td class="dim">—</td><td><code>.dlt</code></td></tr>
+<tr><td class="t"><code>application.program-session.promoted</code></td><td><span class="svc p">Application</span> → <span class="svc">Notification</span></td><td><code>eventId</code></td><td class="dim">—</td></tr>
+<tr><td class="t"><code>application.promotion-offer.requested</code></td><td><span class="svc p">Application</span> → <span class="svc">Notification</span></td><td><code>eventId</code></td><td class="dim">—</td></tr>
+<tr><td class="t"><code>survey.answer.submit</code></td><td><span class="svc p">Form</span> → <span class="svc">User</span></td><td><code>eventId</code></td><td><code>.dlt</code></td></tr>
+<tr><td class="t"><code>survey.answer.result</code></td><td><span class="svc p">User</span> → <span class="svc">Form</span></td><td><code>eventId</code></td><td class="dim">—</td></tr>
+</tbody></table></div>
+
+<h2 id="ops"><span class="n">3</span>운영할 때 알아둘 것</h2>
+<p class="desc">처음 맡았을 때 헷갈리기 쉬운 것들입니다.</p>
+<div class="grid">
+  <div class="box warn"><h3>기본값은 대부분 꺼져 있음</h3>
+    <div class="flag">
+      <code>KAFKA_EXPO_EVENTS_ENABLED</code><span>Expo의 박람회 이벤트 발행</span>
+      <code>KAFKA_EXPO_PROJECTION_ENABLED</code><span>각 서버의 박람회 사본 구독</span>
+      <code>KAFKA_STANDARD_CREATED_ENABLED</code><span>Expo의 참가자 생성 구독</span>
+      <code>KAFKA_TRAINING_SMS_ENABLED</code><span>Expo의 연수 문자 발행 (+ <code>_CONTRACT_VERIFIED</code>)</span>
+      <code>promotion(.offer).enabled</code><span>Notification의 승급 · 제안 구독</span>
+    </div>
+    <p style="margin:10px 0 0;font-size:13px;color:var(--mut)">사본 구독을 처음 켰다면 Expo의 <code>POST /internal/expo-events/republish</code>로 전체 상태를 한 번 다시 실어야 합니다.</p>
+  </div>
+  <div class="box"><h3>공통 규칙</h3><ul>
+    <li><b>Outbox 발행</b> — Expo · Application · User · Form은 DB에 먼저 쓰고 릴레이가 Kafka로 보냅니다.</li>
+    <li><b>중복은 <code>eventId</code>로 거름</b> — 같은 메시지가 두 번 와도 한 번만 반영합니다.</li>
+    <li><b>실패는 <code>&lt;토픽&gt;.dlt</code></b> — Notification만 <code>.dlq</code>. 토픽은 운영에서 미리 만들어야 합니다.</li>
+    <li><b>컨슈머 그룹 ID를 바꾸지 말 것</b> — 바꾸면 남아 있는 이벤트를 처음부터 다시 읽습니다.</li>
+  </ul></div>
+  <div class="box"><h3>Kafka를 안 쓰는 서버</h3><ul>
+    <li><b>Excel</b> — 엑셀 · 통계를 위해 모든 서버를 HTTP로 조회</li>
+    <li><b>Gateway</b> — 외부 요청 라우팅. <code>/internal</code>은 막음</li>
+    <li><b>Config</b> — 설정 파일 제공</li>
+    <li><b>Spo</b> — 초기 단계, 다른 서버와 연결 없음</li>
+  </ul></div>
+  <div class="box"><h3>정리된 토픽</h3><ul>
+    <li><code>expo.applicant-count.updated</code> — 발행하는 서버가 없어 Notification이 구독 코드를 지웠습니다. 등록 인원 리포트는 매 정각 크론이 HTTP로 조회합니다. Config-Server의 notification 설정에 키가 남아 있지만 무시됩니다.</li>
+  </ul></div>
+</div>
+
+<p class="foot">근거: 각 레포 기본 브랜치의 코드 · <code>docs/</code> · README, 에이전트 6개로 나눠 교차 확인. 운영 브로커를 직접 조회한 것은 아니며, 토픽 이름은 코드 기본값 기준입니다.</p>
+</div>
 </body>
 </html>
