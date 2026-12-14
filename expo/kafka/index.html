@@ -78,6 +78,17 @@ table.m{border-collapse:separate;border-spacing:6px;margin:0 auto}
 .notes h2{font-size:15px;color:var(--fg);margin:0 0 8px}
 .notes ul{margin:0;padding-left:18px}.notes li{margin:4px 0}
 code{font:12.5px ui-monospace,Menlo,monospace}
+.big{padding:24px 24px 8px}
+.big h2{font-size:19px;font-weight:700;margin:0}.big>p{margin:2px 0 14px;color:var(--mut);font-size:14px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:18px;height:3px;border-radius:2px;display:inline-block}
+#ov .sv rect{fill:var(--card);stroke:var(--line);stroke-width:1.2}#ov .sv .n{fill:var(--fg);font-size:16px;font-weight:700}#ov .sv .r{fill:var(--mut);font-size:12px}
+#ov .bus{fill:var(--fg)}#ov .busT{fill:var(--bg);font-size:18px;font-weight:700}#ov .busS{fill:var(--bg);opacity:.7;font-size:12.5px}
+#ov .lbl{fill:var(--soft);font-size:12px}#ov .gw rect{fill:var(--bg);stroke:var(--line);stroke-dasharray:4 3}#ov .gw text{fill:var(--mut);font-size:12.5px}
+.stories{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:8px 24px 24px}@media(max-width:860px){.stories{grid-template-columns:1fr}}
+.story{border:1px solid var(--line);border-radius:14px;padding:16px;border-top:4px solid var(--c)}
+.story h3{margin:0 0 4px;font-size:15px}.story .w{color:var(--mut);font-size:13px;margin-bottom:10px}
+.story ol{margin:0;padding-left:18px;font-size:13.5px}.story li{margin:4px 0}.story code{color:var(--c)}
 </style>
 </head>
 <body>
@@ -85,6 +96,23 @@ code{font:12.5px ui-monospace,Menlo,monospace}
   <div class="eyebrow">School-of-Company · Expo</div>
   <h1>Expo 서버들은 어떻게 대화할까</h1>
   <p class="lead">Expo 서버 레포 10개를 직접 읽고 정리한 내부 통신 지도입니다. 박람회 정보 전파와 알림은 <b style="color:var(--k)">Kafka</b>로, 바로 답이 필요한 조회는 <b style="color:var(--h)">HTTP</b>로 주고받습니다.</p>
+
+  <section class="card" style="margin-top:32px">
+    <div class="big">
+      <h2>한 장으로 보는 큰 그림</h2>
+      <p>서비스 7개가 Kafka 하나를 가운데 두고 이벤트를 주고받습니다. 화살표가 Kafka 쪽을 향하면 발행, 서비스 쪽을 향하면 구독입니다.</p>
+      <div class="legend"><span><i style="background:#f2622e"></i>① 박람회 정보 전파</span><span><i style="background:#8b5cf6"></i>② 알림 발송</span><span><i style="background:#10b981"></i>③ 설문 처리</span><span><i style="background:#94a3b8"></i>참가자 생성 반영</span></div>
+      <svg id="ov" viewBox="0 0 1100 560" role="img" aria-label="Kafka를 가운데 둔 Expo 서비스 구조"></svg>
+    </div>
+    <div class="stories">
+      <div class="story" style="--c:#f2622e"><h3>① 박람회 정보 전파</h3><div class="w">박람회가 바뀌면 다른 서버가 각자 사본을 갱신</div><ol>
+        <li>관리자가 Expo에서 박람회를 수정</li><li>Expo가 <code>expo.expo.changed</code> 발행</li><li>Application · Attendance · Form · User · Notification이 받아 자기 DB의 사본 갱신</li><li>덕분에 박람회 정보를 매번 Expo에 묻지 않음</li></ol></div>
+      <div class="story" style="--c:#8b5cf6"><h3>② 알림 발송</h3><div class="w">문자는 전부 Notification 한 곳에서 보냄</div><ol>
+        <li>Expo · Application · Form이 <code>notification.sms.requested</code>로 발송 요청</li><li>User는 등록 시 <code>user.participant.registered</code>, Application은 승급 토픽 2개 발행</li><li>Notification이 받아 SMS · 알림톡 발송 (실패는 DLQ)</li><li>QR 문자 발송이 끝나면 <code>notification.qr-sms.sent</code> → User</li></ol></div>
+      <div class="story" style="--c:#10b981"><h3>③ 설문 처리</h3><div class="w">Form과 User가 Kafka로 왕복</div><ol>
+        <li>참가자가 Form에서 설문 제출</li><li>Form이 <code>survey.answer.submit</code> 발행</li><li>User가 참가자를 확인하고 <code>survey.answer.result</code>로 회신</li><li>Form이 결과를 받아 반영</li></ol></div>
+    </div>
+  </section>
 
   <div class="stats">
     <div class="stat"><b>10</b><span>분석한 레포</span></div>
@@ -211,6 +239,28 @@ document.getElementById('sg').innerHTML=Object.keys(S).map(id=>{const [n,r,st]=S
   return `<div class="sc"><h3>${n}</h3><div class="r">${r}</div><div class="meta">${st}</div>
   <div class="row"><span>Kafka 발행 / 구독</span><b class="k">${pub} / ${sub}</b></div>
   <div class="row"><span>HTTP 부름 / 불림</span><b class="h">${id==='gateway'?'전체 프록시':out+' / '+inn}</b></div></div>`}).join('');
+
+
+/* 큰 그림 */
+(()=>{const ov=document.getElementById('ov'),C={A:'#f2622e',B:'#8b5cf6',C:'#10b981',D:'#94a3b8'};
+const defs=el('defs',{},ov);for(const k in C){const m=el('marker',{id:'m'+k,viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:6,markerHeight:6,orient:'auto'},defs);el('path',{d:'M1 1L9 5L1 9Z',fill:C[k]},m)}
+const BW=200,BH=64,busY=280,busH=72;
+const top={user:[170,['A','s'],['B','p'],['B','s'],['C','s'],['C','p'],['D','p']],expo:[420,['A','p'],['B','p'],['D','s']],application:[680,['A','s'],['B','p']],form:[930,['A','s'],['B','p'],['C','p'],['C','s']]};
+const bot={attendance:[300,['A','s']],notification:[550,['A','s'],['B','s'],['B','p']],excel:[800]};
+el('rect',{class:'bus',x:40,y:busY,width:1020,height:busH,rx:16},ov);
+el('text',{class:'busT',x:72,y:busY+32},ov).textContent='Kafka';
+el('text',{class:'busS',x:72,y:busY+52},ov).textContent='토픽 10개 · 실패 메시지는 .dlt / .dlq로';
+const g=el('g',{class:'gw'},ov);el('rect',{x:360,y:12,width:380,height:40,rx:10},g);el('text',{x:550,y:37,'text-anchor':'middle'},g).textContent='Client → Gateway → 각 서비스 (HTTP)';
+const box=(id,cx,y)=>{const b=el('g',{class:'sv'},ov);el('rect',{x:cx-BW/2,y,width:BW,height:BH,rx:12},b);
+ el('text',{class:'n',x:cx,y:y+28,'text-anchor':'middle'},b).textContent=N(id);el('text',{class:'r',x:cx,y:y+48,'text-anchor':'middle'},b).textContent=S[id][1]};
+const wires=(cx,list,y1,y2)=>list.forEach(([f,d],i)=>{const x=cx+(i-(list.length-1)/2)*22,[a,b]=d==='p'?[y1,y2]:[y2,y1];
+ el('line',{x1:x,y1:a,x2:x,y2:b+(b>a?-3:3),stroke:C[f],'stroke-width':3,'stroke-linecap':'round','marker-end':`url(#m${f})`},ov)});
+const ty=110,by=440;
+for(const id in top){const [cx,...l]=top[id];box(id,cx,ty);wires(cx,l,ty+BH+6,busY-4)}
+for(const id in bot){const [cx,...l]=bot[id];box(id,cx,by);wires(cx,l,by-6,busY+busH+4)}
+el('text',{class:'lbl',x:800,y:by-14,'text-anchor':'middle'},ov).textContent='Kafka 안 씀 · HTTP로 조회만';
+el('text',{class:'lbl',x:550,y:545,'text-anchor':'middle'},ov).textContent='바로 답이 필요한 조회(권한 · 참가자 확인 · 출석)는 서버끼리 HTTP로 직접 호출 → 아래 "HTTP 호출" 탭';
+})();
 
 /* 탭 */
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
