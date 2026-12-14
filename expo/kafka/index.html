@@ -285,7 +285,7 @@ let erdSeq=0;async function drawErd(id,el='erd'){if(id!=='all'&&!ER[id])return;i
     if(id==='all'){svg='';for(const k of ['expo','user','application','form','attendance'])svg+=`<section><h3>${S[k]} <small>${E[k].db} · 테이블 ${ER[k].reduce((n,x)=>n+(x.match(/^\s*\w+\s*\{/gm)||[]).length,0)}개</small></h3>${await flow(k)}</section>`;svg='<div class="grid">'+svg+'</div>'}
     else svg=await flow(id);if($(el)!==box)return;
     box.innerHTML='<div class="zt"><button data-z="out" title="축소">−</button><span>100%</span><button data-z="in" title="확대">+</button><button data-z="fit">맞춤</button><button data-z="fs">전체화면</button></div><div class="cv">'+svg+'</div><div class="zh">휠: 확대·축소 · 드래그: 이동 · 더블클릭: 확대</div>';panzoom(box)}catch(e){box.textContent='ERD 렌더 실패: '+e.message}}
-function panzoom(box){const cv=box.querySelector('.cv'),sv=cv.querySelector('svg'),lab=box.querySelector('.zt span');cv.querySelectorAll('svg').forEach(g=>{const v=g.viewBox.baseVal;g.setAttribute('width',v.width);g.setAttribute('height',v.height)});
+function panzoom(box){const cv=box.querySelector('.cv'),sv=cv.querySelector('svg'),lab=box.querySelector('.zt span');cv.querySelectorAll('svg').forEach(g=>{const v=g.viewBox.baseVal;g.style.setProperty('width',v.width+'px','important');g.style.setProperty('height',v.height+'px','important')});
   const W=cv.scrollWidth,H=cv.scrollHeight;let k=1,x=0,y=0;
   const ap=()=>{cv.style.transform=`translate(${x}px,${y}px) scale(${k})`;lab.textContent=Math.round(k*100)+'%'};
   const zoom=(f,cx,cy)=>{const n=Math.min(4,Math.max(.05,k*f));x=cx-(cx-x)*n/k;y=cy-(cy-y)*n/k;k=n;ap()};
