@@ -159,7 +159,7 @@ const NS='http://www.w3.org/2000/svg',ov=document.getElementById('ov'),$=id=>doc
 const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
 const defs=el('defs',{},ov);[['ma','#578DF7'],['mg','#9aa0a8']].forEach(([id,c])=>{const m=el('marker',{id,viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:5,markerHeight:5,orient:'auto'},defs);el('path',{d:'M1 1L9 5L1 9Z',fill:c},m)});
 const BW=180,BH=56,busY=200,busH=70,TY=60,BY=354;
-const pos={user:[130,TY],expo:[376,TY],application:[624,TY],form:[870,TY],attendance:[250,BY],notification:[500,BY],excel:[750,BY]};
+const pos={user:[130,TY],expo:[376,TY],application:[624,TY],form:[870,TY],attendance:[376,BY],notification:[624,BY],excel:[870,BY]};
 const gK=el('g',{},ov),gH=el('g',{},ov),gB=el('g',{},ov);
 /* Kafka 레이어: 가운데 버스 + 서비스별 발행/구독 선 */
 el('rect',{class:'bus',x:30,y:busY,width:940,height:busH,rx:14},gK);
